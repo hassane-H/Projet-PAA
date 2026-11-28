@@ -240,4 +240,12 @@ public class GroupeVoyage {
         }
         return new String(sb);
     }
+
+    /**    
+     * 
+     * @return le groupe de personnes
+     */
+    public ArrayList<Personne> getGroupePersonnes() {
+        return groupePersonnes;
+    }
 }
