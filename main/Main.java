@@ -24,7 +24,7 @@ class Main{
                 System.out.println("0) afficher les personnes");
                 System.out.println("1) ajouter une relation entre 2 personnes");
                 System.out.println("2) Ajouter les préférences d'une personne");
-                System.out.println("3) Fin.");
+                System.out.println("3) Attribuer les chambres");
                 choixBloc1 = Integer.parseInt(sc.nextLine().trim());
                 
                 if ( choixBloc1 == 0){ // afficher les personnes 
@@ -33,7 +33,9 @@ class Main{
 
 
                 else if ( choixBloc1 == 1 ){      // ajouter une relation entre 2 personnes
-
+                    if ( gp.getGroupePersonnes().size() < 2){
+                        throw new GroupeVoyageException("Il faut au moins 2 personnes pour ajouter une relation");
+                    }
                     System.out.println("Entrez le nom de la 1ere Personne");
                     String nomPR1 = sc.nextLine().trim();
                     Personne pR1 = gp.getUnePersonne(nomPR1);
@@ -110,7 +112,9 @@ class Main{
 
 
                 else if ( choixBloc2 == 1 ){      // échanger les chambres de 2 personnes
-
+                    if ( gp.getGroupePersonnes().size() < 2){
+                        throw new GroupeVoyageException("Il faut au moins 2 personnes pour échanger les chambres");
+                    }
                     System.out.println("Entrer les deux personnes dont vous voulez échanger les chambres ( ex : A B ) : ");
 
                     String entreeUtilisateur2 = sc.nextLine();
