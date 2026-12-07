@@ -10,32 +10,45 @@ public class GroupeVoyageParser {
         this.gp = new GroupeVoyage();
     }
 
-    /**
-     * ajout d'une Personne dans le groupe
-     * @param p la personne qui est ajoutée
-     */
-    private void ajoutPersonne(Personne p){
-        gp.ajoutPersonne(p);;
+    private String[] getArguments(String ligne, int numLigne) throws GroupeVoyageParserException{
+        if ( !ligne.endsWith(".")){
+            throw new GroupeVoyageParserException("Erreur , un . a la fin manquant la ligne "+numLigne);
+        }
+
+        int indexDeb = ligne.indexOf("(");
+        int indexFin = ligne.indexOf(")");
+        String[] arguments = ligne.substring(indexDeb+1, indexFin).split(",");  // on garde seulement ce qui est dans la parenthèse de la ligne du fichier , et on crée un tableau contenant chaque arguments
+        return arguments;
     }
 
-
     /**
-     * Crée et ajoute une personne dans le gp selon une ligne du fichier
-     * @param ligne correspond a une ligne du fichier 
-     * @param numLigne correspond au numero de la ligne du fichier 
+     * 
+     * @param ligne
+     * @param numLigne
      * @throws GroupeVoyageParserException
      */
     public void ajoutPersonne(String ligne, int numLigne) throws GroupeVoyageParserException{
-        if ( !ligne.endsWith(".")){
-            throw new GroupeVoyageParserException(("erreur la ligne "+numLigne+" ne finit pas par un point"));
+        String[] arguments = getArguments(ligne, numLigne);
+        if ( arguments.length != 1){
+            throw new GroupeVoyageParserException("erreur nombre arguments pour initialiser une personne");
         }
-        
-        int indexDeb = ligne.indexOf("(");
-        int indexFin = ligne.indexOf(")");
-        Personne p = new Personne(ligne.substring(indexDeb+1, indexFin-1));
-        ajoutPersonne(p);
+        gp.ajoutPersonne(new Personne(arguments[0]));
     }
 
+    /**
+     * ajoute une chambre 
+     * @param ligne
+     * @param numLigne
+     * @throws GroupeVoyageParserException
+     * @throws GroupeVoyageException
+     */
+    public void ajoutChambre(String ligne , int numLigne) throws GroupeVoyageParserException, GroupeVoyageException{
+        String[] arguments = getArguments(ligne, numLigne);
+        if ( arguments.length != 1){
+            throw new GroupeVoyageParserException("erreur nombre arguments pour initialiser une chambre ( 1 attendu , "+arguments.length+" recus )");
+        }
+        gp.ajoutChambre(arguments[0]);
+    }
 
     /**
      * Ajoute une relation deteste entre 2 personnes 
@@ -43,34 +56,27 @@ public class GroupeVoyageParser {
      * @param numLigne
      * @throws GroupeVoyageParserException
      */
-    public void ajoutDeteste(String ligne, int numLigne) throws GroupeVoyageParserException{
-        if ( !ligne.endsWith(".")){
-            throw new GroupeVoyageParserException(("erreur la ligne "+numLigne+" ne finit pas par un point"));
-        }
-        int indexDeb = ligne.indexOf("(");
-        int indexFin = ligne.indexOf(")");
-        String[] arguments = ligne.substring(indexDeb+1, indexFin).split(",");  // ["nom_personne_1", "nom_persone_2"]
+    public void ajoutDeteste(String ligne, int numLigne) throws GroupeVoyageParserException, GroupeVoyageException{
+        String[] arguments = getArguments(ligne, numLigne);
         if ( arguments.length != 2){
-            System.out.println("erreur sur le nombre d'arguments à la ligne "+numLigne+" du fichier ");
+            throw new GroupeVoyageParserException("erreur sur le nombre d'arguments à la ligne "+numLigne+" du fichier ");
         }
-        try{
-            gp.getUnePersonne( arguments[0] ).ajoutAimePas(gp.getUnePersonne(arguments[1]));
-        }catch(GroupeVoyageException gve){
-            System.out.println("erreur personne inexistante :" + gve.getMessage());
-        }
+        Personne p1 = gp.getUnePersonne(arguments[0]);
+        Personne p2 = gp.getUnePersonne(arguments[1]);
+        gp.ajouterRelation(p1, p2);
     }
 
     public void ajoutPreferences(String ligne , int numLigne) throws GroupeVoyageParserException, GroupeVoyageException{
-        if ( !ligne.endsWith(".")){
-            throw new GroupeVoyageParserException(("erreur la ligne "+numLigne+" ne finit pas par un point"));
-        }
-        int indexDeb = ligne.indexOf("(");
-        int indexFin = ligne.indexOf(")");
-        String[] arguments = ligne.substring(indexDeb+1, indexFin).split(",");
-        if ( arguments.length != gp.getGroupePersonnes().size() - 1){
+        String[] arguments = getArguments(ligne, numLigne);
+        if ( arguments.length != gp.getGroupePersonnes().size() + 1){
             throw new GroupeVoyageParserException("Erreur sur le nombres d'arguments à la ligne "+numLigne+" du fichier");
         }
         String[] prefs = new String[arguments.length-1];
-        gp.getUnePersonne(arguments[0]).setPreferences(prefs);
+        for ( int i = 1; i < arguments.length; i++){
+            prefs[i-1] = arguments[i];
+        }
+
+        Personne p = gp.getUnePersonne(arguments[0]);
+        gp.ajouterPreferences(p, prefs);
     }
 }
