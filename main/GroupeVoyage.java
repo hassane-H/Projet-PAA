@@ -8,6 +8,7 @@ import java.util.HashSet;
 public class GroupeVoyage {
 
     private ArrayList<Personne> groupePersonnes;    // [A, B, C, D]
+    private ArrayList<String> chambres;
     
     /**
      * Constructeur avec paramètre la taille du groupe de personnes
@@ -18,11 +19,46 @@ public class GroupeVoyage {
             throw new IllegalArgumentException("Le nombre de personnes doit être compris entre 1 et 26.");
         }
         this.groupePersonnes = new ArrayList<>();
+        this.chambres = new ArrayList<>();
+    }
+
+    public GroupeVoyage(){
+        this.groupePersonnes = new ArrayList<>();
+        this.chambres = new ArrayList<>();
+    }
+
+    public void init(int n){
+        if (n < 1 || n > 26) {
+            throw new IllegalArgumentException("Le nombre de personnes doit être compris entre 1 et 26.");
+        }
         for (int i = 0; i < n; i++) {
             groupePersonnes.add(new Personne(String.valueOf((char) ('A' + i))));
+            chambres.add(String.valueOf(i));
         }
     }
 
+    public void ajoutPersonne(Personne p){
+        groupePersonnes.add(p);
+    }
+
+    public void ajoutChambre(String nom) throws GroupeVoyageException{
+        if (chambres.contains(nom) ){
+            throw new GroupeVoyageException("Ce nom de chambre est déjà utilisé");
+        }
+        chambres.add(nom);
+    }
+ 
+    public boolean chambreExiste(String nom){
+        return chambres.contains(nom);
+    }
+
+    public int nombreChambres(){
+        return chambres.size();
+    }
+
+    public ArrayList<String> getChambres(){
+        return chambres;
+    }
     /**
      * Permet de vérifier que chaque personne a des préférences 
      * @throws GroupeVoyageException
@@ -73,20 +109,16 @@ public class GroupeVoyage {
      * @param preferences la liste d'entiers correspondant aux préférences de la personne dans l'ordre
      * @throws GroupeVoyageException
      */
-    public void ajouterPreferencesPersonne(Personne p1, int[] preferences) throws GroupeVoyageException{
+    public void ajouterPreferences(Personne p1, String[] preferences) throws GroupeVoyageException{
         int nbChambres = groupePersonnes.size();
-        HashSet<Integer> ensPreferences = new HashSet<Integer>();
+        HashSet<String> ensPreferences = new HashSet<String>();
 
         if ( preferences.length != groupePersonnes.size() ){
             throw new GroupeVoyageException("la taille de la liste de préférences est inexacte");
         }
-        
-        
-        for ( int numChambre : preferences){
+
+        for ( String numChambre : preferences){
             ensPreferences.add(numChambre);
-            if ( numChambre < 1 || numChambre > nbChambres){
-                throw new GroupeVoyageException("La chambre " + numChambre + " n'existe pas (valeurs acceptees de 1 à " + nbChambres + ")");
-            }
         }
         if ( ensPreferences.size() != nbChambres) {
             throw new GroupeVoyageException("Il faut entrer " + nbChambres + " chambres ,nb de chambre recu : " + ensPreferences.size());
@@ -130,10 +162,12 @@ public class GroupeVoyage {
      * @param chambre est la chambre dont on veux vérifié si elle est déjà attribuée
      * @return true si une chambre a déjà été attribuée, false sinon
      */
-    public boolean chambreAttribuee(int chambre){
+    public boolean chambreAttribuee(String chambre){
         for ( Personne p : groupePersonnes){
-            if ( p.getChambre() == chambre){
-                return true;
+            if ( p.getChambre() != null){
+                if (p.getChambre().equals(chambre) ){
+                    return true;
+                }
             }
         }
         return false;
@@ -177,19 +211,19 @@ public class GroupeVoyage {
      */
     public boolean personneJalouse(Personne p){
         boolean jalouse = false;
-        for (int chambreAssignee : p.getPreferences()){
-            if ( chambreAssignee == p.getChambre()){
+        for (String chambreAssignee : p.getPreferences()){
+            if ( chambreAssignee.equals( p.getChambre() ) ){
                 break;
             }
             
             for (Personne jaloux : p.getAimePas()){
-                if ( chambreAssignee == jaloux.getChambre()){
+                if ( chambreAssignee.equals( jaloux.getChambre() ) ){
                     return true;
                 }
             }
-    }
+        }
     return jalouse;
-}
+    }
 
     
 
@@ -221,8 +255,8 @@ public class GroupeVoyage {
             throw new GroupeVoyageException("erreur, une personne ne peut pas échanger sa chambre avec elle-même");
         }
 
-        int chambreA = A.getChambre();
-        int chambreB = B.getChambre();
+        String chambreA = A.getChambre();
+        String chambreB = B.getChambre();
         A.ajoutChambre(chambreB);
         B.ajoutChambre(chambreA);
     }

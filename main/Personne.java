@@ -6,33 +6,33 @@ import java.util.List;
 public class Personne {
     
     private String nom;               // nom de la personne
-    private int[] preferences;        // liste de préférences de chambres dans l'ordre [1,2,3] <=> 1 > 2 > 3
+    private String[] preferences;        // liste de préférences de chambres dans l'ordre [1,2,3] <=> 1 > 2 > 3
     private List<Personne> aimePas;    // liste des personnes qui sont jalousés
-    private int chambre;              // numéro de la chambre qui lui est attribué
+    private String chambre;              // numéro de la chambre qui lui est attribué
 
     public Personne(String nom){
         this.nom = nom;
         this.preferences = null;
         this.aimePas = new ArrayList<Personne>();
-        this.chambre = 0;
+        this.chambre = null;
     }
 
     public String getNom(){
         return nom;
     }
 
-    public int[] getPreferences(){
+    public String[] getPreferences(){
         if ( preferences == null){
             return null;
         }
-        int[] prefs = new int[preferences.length];
+        String[] prefs = new String[preferences.length];
         for (int i = 0 ; i < preferences.length; i++){
             prefs[i] = preferences[i];
         }
         return prefs;
     }
 
-    public int getChambre(){
+    public String getChambre(){
         return chambre;
     }
 
@@ -44,7 +44,7 @@ public class Personne {
         this.aimePas.add(p);
     }
 
-    public void setPreferences(int[] prefs){
+    public void setPreferences(String[] prefs){
         this.preferences = prefs.clone();
     }
 
@@ -52,7 +52,7 @@ public class Personne {
      * permet d'attribuer une chambre
      * @param chambre la chambre qu'on lui attribut
      */
-    public void ajoutChambre(int chambre){
+    public void ajoutChambre(String chambre){
         this.chambre = chambre;
     }
     
@@ -85,7 +85,7 @@ public class Personne {
     
     StringBuilder sb = new StringBuilder();
     sb.append(nom);
-    if ( chambre == 0){
+    if ( chambre == ""){
         sb.append(" n'a pas de chambre");
     }
     else{
@@ -93,7 +93,7 @@ public class Personne {
     }
     sb.append("\npreferences : ");
     if ( preferences != null ){
-        for ( int pref : preferences){
+        for ( String pref : preferences){
             sb.append(" " + pref);
         }
     }

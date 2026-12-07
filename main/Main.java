@@ -1,10 +1,12 @@
 package main;
+import java.io.FileNotFoundException;
 import java.util.Scanner;
 
 class Main{
 
     
-    public static void main(String[] args) {
+    public static void main(String[] args) throws FileNotFoundException {
+       
 
         Scanner sc = new Scanner(System.in);
         int n;
@@ -14,6 +16,7 @@ class Main{
         }while ( n < 1 || n > 26);
 
         GroupeVoyage gp = new GroupeVoyage(n);
+        gp.init(n);
         int choixBloc1 = 0;
         boolean finBoucle1 = false;
 
@@ -33,9 +36,6 @@ class Main{
 
 
                 else if ( choixBloc1 == 1 ){      // ajouter une relation entre 2 personnes
-                    if ( gp.getGroupePersonnes().size() < 2){
-                        throw new GroupeVoyageException("Il faut au moins 2 personnes pour ajouter une relation");
-                    }
                     System.out.println("Entrez le nom de la 1ere Personne");
                     String nomPR1 = sc.nextLine().trim();
                     Personne pR1 = gp.getUnePersonne(nomPR1);
@@ -46,6 +46,10 @@ class Main{
                 
 
                     gp.ajouterRelation(pR1, pR2);
+
+                    if ( gp.getGroupePersonnes().size() < 2){
+                        throw new GroupeVoyageException("Il faut au moins 2 personnes pour ajouter une relation");
+                    }
                 }
 
 
@@ -59,14 +63,14 @@ class Main{
                         throw new GroupeVoyageException("Il faut un nom suivi des numéros de chambre.");
                     }
 
-                    int[] prefs = new int[mots.length - 1];
+                    String[] prefs = new String[mots.length - 1];
                     for (int i = 1; i < mots.length; i++) {
-                        prefs[i - 1] = Integer.parseInt(mots[i]);                            
+                        prefs[i - 1] = mots[i];                            
                     }
 
 
                     Personne personnePreference = gp.getUnePersonne(mots[0]);
-                    gp.ajouterPreferencesPersonne( personnePreference, prefs);
+                    gp.ajouterPreferences( personnePreference, prefs);
 
                 }
 
@@ -162,5 +166,6 @@ class Main{
 
         }
         sc.close();
-    }    
+        
+    }
 }
