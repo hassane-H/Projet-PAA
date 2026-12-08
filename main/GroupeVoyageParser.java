@@ -1,5 +1,9 @@
 package main;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
 public class GroupeVoyageParser {
     // lire le fichier .txt et en sortir les infos
     private GroupeVoyage gp;
@@ -78,5 +82,32 @@ public class GroupeVoyageParser {
 
         Personne p = gp.getUnePersonne(arguments[0]);
         gp.ajouterPreferences(p, prefs);
+    }
+
+    public GroupeVoyage lectureFichier() throws IOException, GroupeVoyageException, GroupeVoyageParserException{
+        try ( BufferedReader bReader = new BufferedReader(new FileReader(chemin) ) ){
+            String ligne = null;
+            int numLigne = 0;
+            while ((ligne = bReader.readLine()) != null ){
+                ligne.trim();
+                numLigne++;
+                if ( ligne.startsWith("personne")){
+                    ajoutPersonne(ligne, numLigne);
+                }
+                else if ( ligne.startsWith("chambre")){
+                    ajoutChambre(ligne, numLigne);
+                }
+                else if ( ligne.startsWith("deteste")){
+                    ajoutDeteste(ligne, numLigne);
+                }
+                else if ( ligne.startsWith("preferences")){
+                    ajoutPreferences(ligne, numLigne);
+                }
+                else {
+                    throw new GroupeVoyageParserException("Format de fichier incorrect à la ligne "+ numLigne);
+                }
+            } 
+        }
+        return gp;
     }
 }
