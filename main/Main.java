@@ -202,7 +202,7 @@ class Main{
                     }
 
                     else if (choixBloc3 == 3){
-                        String output = null;
+                        String output = "tests/resultat.txt";
                         gpp.sauvegarderSolution(output);
                     }
 

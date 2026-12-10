@@ -1,0 +1,23 @@
+---------------------------
+A à la chambre c1
+preferences : c1 > c2 > c3 > c4
+ n'aime pas  B
+---------------------------
+B à la chambre c3
+preferences : c1 > c3 > c2 > c4
+ n'aime pas  A C D
+---------------------------
+C à la chambre c2
+preferences : c3 > c2 > c1 > c4
+ n'aime pas  B
+---------------------------
+D à la chambre c4
+preferences : c1 > c4 > c2 > c3
+ n'aime pas  B
+--------------Solution proposée--------------
+A:c1
+B:c3
+C:c2
+D:c4
+--------------score jalousie--------------
+2

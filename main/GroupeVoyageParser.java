@@ -131,7 +131,11 @@ public class GroupeVoyageParser {
     public void sauvegarderSolution(String output){
 
         try(BufferedWriter bWriter = new BufferedWriter(new FileWriter(output))){
-            
+            bWriter.write(gp.toString());
+            bWriter.write("--------------Solution proposée--------------\n");
+            gp.calculSolutionNaive();
+            bWriter.write(gp.getSolutionNaive());
+            bWriter.write("--------------score jalousie--------------\n" + getScoreJalousie());
         }catch(IOException ioe){
             System.out.println("Erreur d'écriture fichier , fichier output : " + output + " | " + ioe.getMessage() );
         }

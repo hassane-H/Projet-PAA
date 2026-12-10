@@ -93,9 +93,7 @@ public class Personne {
     }
     sb.append("\npreferences : ");
     if ( preferences != null ){
-        for ( String pref : preferences){
-            sb.append(" " + pref);
-        }
+        sb.append(String.join(" > " , preferences));
     }
     if ( aimePas.size() == 0){
         sb.append("\n est indifférent");
