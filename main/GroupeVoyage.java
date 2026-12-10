@@ -269,8 +269,8 @@ public class GroupeVoyage {
     public String toString() {
         StringBuffer sb = new StringBuffer();
         for ( Personne p : groupePersonnes){
-            sb.append(p.toString());
-            sb.append("\n---------------------------\n");
+            sb.append("---------------------------\n");
+            sb.append(p.toString()+"\n");
         }
         return new String(sb);
     }
