@@ -202,7 +202,8 @@ class Main{
                     }
 
                     else if (choixBloc3 == 3){
-                        gpp.sauvegarderSolution();
+                        String output = null;
+                        gpp.sauvegarderSolution(output);
                     }
 
                     else if ( choixBloc3 == 4){
