@@ -194,7 +194,7 @@ public class GroupeVoyage {
      * 
      * @return la chambre de chaque personne 
     */
-    public String attributionsString(){
+    public String getSolutionNaive(){
         StringBuffer sb = new StringBuffer();
 
         for ( Personne p : groupePersonnes){

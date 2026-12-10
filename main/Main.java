@@ -7,9 +7,10 @@ class Main{
 
     
     public static void main(String[] args) throws FileNotFoundException {
-       
+        Scanner sc = new Scanner(System.in);
+        
+        
         if ( args.length == 0){
-            Scanner sc = new Scanner(System.in);
             int n;
             do {
                 System.out.println("Entrez le nombre de personnes dans le groupe de voyage ( entre 1 et 26 inclu )");
@@ -96,7 +97,7 @@ class Main{
                 }
 
                 gp.calculSolutionNaive();
-                System.out.println(gp.attributionsString());
+                System.out.println(gp.getSolutionNaive());
 
             int choixBloc2 = 0;
             boolean finBoucle2 = false;
@@ -163,28 +164,64 @@ class Main{
                     System.out.println("erreur inconnue : " + e.getMessage());
                 }
 
-                System.out.println(gp.attributionsString());
+                System.out.println(gp.getSolutionNaive());
 
             }
-            sc.close();
+            
             
         }
+        
+        
         else if ( args.length == 1){
-            GroupeVoyageParser gpp = new GroupeVoyageParser(args[0]);
-            System.out.println("Voici votre résultat : ");
-            try{
-                GroupeVoyage gp =  gpp.lectureFichier();
-                System.out.println(gp.toString());
-                gp.calculSolutionNaive();
-                System.out.println(gp.attributionsString());
-            }catch(IOException ioe){
-                System.out.println("problème de lecture fichier : " + ioe.getMessage());
-            }catch(GroupeVoyageException gpe){
-                System.out.println("Erreur GroupeVoyage : " + gpe.getMessage());
-            }catch(GroupeVoyageParserException gvpe){
-                System.out.println("erreur GroupeVoyageException : " + gvpe.getMessage());
-            }
 
+            int choixBloc3 = 0;
+            boolean finBoucle3 = false;
+            GroupeVoyageParser gpp = new GroupeVoyageParser(args[0]);
+            try{
+                gpp.lectureFichier();
+            }catch(Exception e){
+                System.out.println("erreur lecture fichier ");
+            }
+            while ( !finBoucle3){
+                try{
+                    System.out.println("Tapez");
+                    System.out.println("1) afficher l'affectation actuelle");
+                    System.out.println("2) Résolution automatique");
+                    System.out.println("3) Sauvegarder la solution actuelle");
+                    System.out.println("4) fin.");
+                    choixBloc3 = Integer.parseInt(sc.nextLine());
+
+                    if ( choixBloc3 == 1){
+                        System.out.println( gpp.getAffectationActuelle() );
+                    }
+
+                    else if ( choixBloc3 == 2){
+                        System.out.println( gpp.getResolutionAutomatique() );
+                        System.out.println( "score jalousie : " + gpp.getScoreJalousie() );
+                        
+                    }
+
+                    else if (choixBloc3 == 3){
+                        gpp.sauvegarderSolution();
+                    }
+
+                    else if ( choixBloc3 == 4){
+                        finBoucle3 = true;
+                    }
+
+                    else{
+                            System.out.println("entrez un nombre entre 1 et 4 selon ce que vous voulez faire");
+                    }
+                }catch(Exception e){
+                    System.out.println("erreur : " + choixBloc3 );
+                }
+            }
         }
+        else{
+            System.out.println("Erreur sur le nombre d'arguments données lors de l'execution du programme");
+        }
+                
+        System.out.println("Merci !");
+        sc.close();
     }
 }

@@ -2,6 +2,8 @@ package main;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 import java.io.IOException;
 
 public class GroupeVoyageParser {
@@ -13,6 +15,21 @@ public class GroupeVoyageParser {
         this.chemin = chemin;
         this.gp = new GroupeVoyage();
     }
+
+    public String getAffectationActuelle(){
+        return gp.toString();
+    }
+
+    public String getResolutionAutomatique(){
+        gp.calculSolutionNaive();
+        return gp.getSolutionNaive();
+    }
+
+    public int getScoreJalousie(){
+        return gp.scoreJalousie();
+    }
+
+    
 
     private String[] getArguments(String ligne, int numLigne) throws GroupeVoyageParserException{
         if ( !ligne.endsWith(".")){
@@ -109,5 +126,17 @@ public class GroupeVoyageParser {
             } 
         }
         return gp;
+    }
+
+    public void sauvegarderSolution(String output){
+
+        try(BufferedWriter bWriter = new BufferedWriter(new FileWriter(output))){
+
+            String res;
+            
+
+        }catch(IOException ioe){
+            System.out.println("Erreur d'écriture fichier , fichier output : " + output + " | " + ioe.getMessage() );
+        }
     }
 }
