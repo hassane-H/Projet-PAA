@@ -199,7 +199,9 @@ class Main{
 
                     else if (choixBloc3 == 3){
                         
-                        String output = "tests/resultat.txt";
+                        System.out.println("nom du fichier de sortie ( sans le .txt ) : ");
+                        
+                        String output = sc.nextLine() + ".txt";
                         gpp.sauvegarderSolution(output);
                         System.out.println("sauvegardé avec succès");
                     }

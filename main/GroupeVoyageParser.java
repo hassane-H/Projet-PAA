@@ -113,8 +113,10 @@ public class GroupeVoyageParser {
     }
 
     public void sauvegarderSolution(String output) throws IOException{
-
-        try(BufferedWriter bWriter = new BufferedWriter(new FileWriter(output))){
+        if ( ("tests/"+output).equals(chemin)){
+            throw new IOException("erreur, nom de fichier de sortie égal au nom du fichier d'entrée");
+        }
+        try(BufferedWriter bWriter = new BufferedWriter(new FileWriter("tests/"+output))){
             bWriter.write(gp.toString());
             bWriter.write("--------------Solution proposée--------------\n");
             bWriter.write(gp.getSolutionNaive());
