@@ -163,8 +163,6 @@ class Main{
                     System.out.println("erreur inconnue : " + e.getMessage());
                 }
 
-                System.out.println(gp.getSolutionNaive());
-                System.out.println("Merci !");
             sc.close();
             }
             
@@ -177,8 +175,7 @@ class Main{
             GroupeVoyageParser gpp = new GroupeVoyageParser(args[0]);
             try{
                 GroupeVoyage gp = gpp.lectureFichier();
-                boolean estResolu = false;
-                int scoreJalousie = -1;
+                gp.calculSolutionNaive();
                 while ( !finBoucle3){
                 try{
                     System.out.println("Tapez");
@@ -190,23 +187,21 @@ class Main{
 
                     if ( choixBloc3 == 1){
                         System.out.println( gp.toString() );
-                        if ( estResolu ){
-                            System.out.println(" coût : " + scoreJalousie);
-                        }
+                        System.out.println("coût : " + gp.scoreJalousie() );
+                        
                     }
 
                     else if ( choixBloc3 == 2){
                         gp.calculSolutionNaive();
                         System.out.println( gp.getSolutionNaive() );
-                        System.out.println( "score jalousie : " + gp.toString() );
+                        System.out.println( "score jalousie : " + gp.scoreJalousie() );
                     }
 
                     else if (choixBloc3 == 3){
-                        if (!estResolu){
-                            System.out.println("Attention , vous n'avez pas choisi 'résolution automatique' , le resultat enregistré est donc nul ");
-                        }
+                        
                         String output = "tests/resultat.txt";
                         gpp.sauvegarderSolution(output);
+                        System.out.println("sauvegardé avec succès");
                     }
 
                     else if ( choixBloc3 == 4){
@@ -227,11 +222,12 @@ class Main{
         }catch(Exception e){
             System.out.println("erreur inconnue : " + e.getMessage());
         }        
-        System.out.println("Merci !");
-        sc.close();
         }
         else{
             System.out.println("Erreur , trop d'arguments en entrée ("+args.length+")" );
         }
+        System.out.println("Merci !");
+        sc.close();
     }
+
 }

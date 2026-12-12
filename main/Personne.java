@@ -85,7 +85,7 @@ public class Personne {
     
     StringBuilder sb = new StringBuilder();
     sb.append(nom);
-    if ( chambre == ""){
+    if ( chambre == null){
         sb.append(" n'a pas de chambre");
     }
     else{

@@ -19,7 +19,7 @@ public class GroupeVoyage {
         if (n < 1 || n > 26) {
             throw new IllegalArgumentException("Le nombre de personnes doit être compris entre 1 et 26.");
         }
-        for (int i = 0; i < n; i++) {
+        for (int i = 1; i < n+1; i++) {
             groupePersonnes.add(new Personne(String.valueOf((char) ('A' + i))));
             chambres.add(String.valueOf(i));
         }
