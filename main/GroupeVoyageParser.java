@@ -91,18 +91,17 @@ public class GroupeVoyageParser {
             String ligne = null;
             int numLigne = 0;
             while ((ligne = bReader.readLine()) != null ){
-                ligne.trim();
                 numLigne++;
-                if ( ligne.startsWith("personne")){
+                if ( ligne.startsWith("personne(")){
                     ajoutPersonne(ligne, numLigne);
                 }
-                else if ( ligne.startsWith("chambre")){
+                else if ( ligne.startsWith("chambre(")){
                     ajoutChambre(ligne, numLigne);
                 }
-                else if ( ligne.startsWith("deteste")){
+                else if ( ligne.startsWith("deteste(")){
                     ajoutDeteste(ligne, numLigne);
                 }
-                else if ( ligne.startsWith("preferences")){
+                else if ( ligne.startsWith("preferences(")){
                     ajoutPreferences(ligne, numLigne);
                 }
                 else {

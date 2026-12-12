@@ -164,13 +164,12 @@ class Main{
                 }
 
                 System.out.println(gp.getSolutionNaive());
-
+                System.out.println("Merci !");
+            sc.close();
             }
             
             
         }
-        
-        
         else if ( args.length == 1){
 
             int choixBloc3 = 0;
@@ -219,6 +218,8 @@ class Main{
                     }
                 }catch(IOException ioe){
                     System.out.println("erreur lecture fichier : " + ioe.getMessage());
+                }catch(NumberFormatException nfe){
+                    System.out.println("erreur , entrez un nombre et non pas des caractères (debug : " + nfe.getMessage()+")");
                 }catch(Exception e){
                     System.out.println("erreur : " + e.getMessage() );
                 }
