@@ -10,18 +10,6 @@ public class GroupeVoyage {
     private ArrayList<Personne> groupePersonnes;    // [A, B, C, D]
     private ArrayList<String> chambres;
     
-    /**
-     * Constructeur avec paramètre la taille du groupe de personnes
-     * @param n la taille du groupe de personnes
-     */
-    public GroupeVoyage(int n) {
-        if (n < 1 || n > 26) {
-            throw new IllegalArgumentException("Le nombre de personnes doit être compris entre 1 et 26.");
-        }
-        this.groupePersonnes = new ArrayList<>();
-        this.chambres = new ArrayList<>();
-    }
-
     public GroupeVoyage(){
         this.groupePersonnes = new ArrayList<>();
         this.chambres = new ArrayList<>();
@@ -74,7 +62,7 @@ public class GroupeVoyage {
             }
         }
         if ( !initialise ){ 
-            StringBuffer sb = new StringBuffer();
+            StringBuilder sb = new StringBuilder();
             for ( Personne p : listePasInitialisees){
                 sb.append(" " + p.getNom());
             }
@@ -149,7 +137,7 @@ public class GroupeVoyage {
      * @return le nom de chaque personnes du groupe sur forme de chaine de caractères
      */
     public String nomsString(){
-        StringBuffer sb = new StringBuffer();
+        StringBuilder sb = new StringBuilder();
         for ( Personne p : groupePersonnes){
             sb.append(" " + p.getNom());
         }
@@ -195,7 +183,7 @@ public class GroupeVoyage {
      * @return la chambre de chaque personne 
     */
     public String getSolutionNaive(){
-        StringBuffer sb = new StringBuffer();
+        StringBuilder sb = new StringBuilder();
 
         for ( Personne p : groupePersonnes){
             sb.append( p.getNom() + ":" + p.getChambre() + "\n");
@@ -267,7 +255,7 @@ public class GroupeVoyage {
      */
     @Override 
     public String toString() {
-        StringBuffer sb = new StringBuffer();
+        StringBuilder sb = new StringBuilder();
         for ( Personne p : groupePersonnes){
             sb.append("---------------------------\n");
             sb.append(p.toString()+"\n");
@@ -279,7 +267,7 @@ public class GroupeVoyage {
      * 
      * @return le groupe de personnes
      */
-    public ArrayList<Personne> getGroupePersonnes() {
-        return groupePersonnes;
+    public int  getTailleGroupePersonnes() {
+        return groupePersonnes.size();
     }
 }

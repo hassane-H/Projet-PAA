@@ -17,7 +17,7 @@ class Main{
                 n = Integer.parseInt(sc.nextLine().trim());
             }while ( n < 1 || n > 26);
 
-            GroupeVoyage gp = new GroupeVoyage(n);
+            GroupeVoyage gp = new GroupeVoyage();
             gp.init(n);
             int choixBloc1 = 0;
             boolean finBoucle1 = false;
@@ -49,7 +49,7 @@ class Main{
 
                         gp.ajouterRelation(pR1, pR2);
 
-                        if ( gp.getGroupePersonnes().size() < 2){
+                        if ( gp.getTailleGroupePersonnes() < 2){
                             throw new GroupeVoyageException("Il faut au moins 2 personnes pour ajouter une relation");
                         }
                     }
@@ -95,7 +95,6 @@ class Main{
                     System.out.println("erreur inconnue : " + e.getMessage());
                     }
                 }
-
                 gp.calculSolutionNaive();
                 System.out.println(gp.getSolutionNaive());
 
@@ -118,7 +117,7 @@ class Main{
 
 
                     else if ( choixBloc2 == 1 ){      // échanger les chambres de 2 personnes
-                        if ( gp.getGroupePersonnes().size() < 2){
+                        if ( gp.getTailleGroupePersonnes() < 2){
                             throw new GroupeVoyageException("Il faut au moins 2 personnes pour échanger les chambres");
                         }
                         System.out.println("Entrer les deux personnes dont vous voulez échanger les chambres ( ex : A B ) : ");
@@ -178,11 +177,10 @@ class Main{
             boolean finBoucle3 = false;
             GroupeVoyageParser gpp = new GroupeVoyageParser(args[0]);
             try{
-                gpp.lectureFichier();
-            }catch(Exception e){
-                System.out.println("erreur lecture fichier ");
-            }
-            while ( !finBoucle3){
+                GroupeVoyage gp = gpp.lectureFichier();
+                boolean estResolu = false;
+                int scoreJalousie = -1;
+                while ( !finBoucle3){
                 try{
                     System.out.println("Tapez");
                     System.out.println("1) afficher l'affectation actuelle");
@@ -192,16 +190,22 @@ class Main{
                     choixBloc3 = Integer.parseInt(sc.nextLine());
 
                     if ( choixBloc3 == 1){
-                        System.out.println( gpp.getAffectationActuelle() );
+                        System.out.println( gp.toString() );
+                        if ( estResolu ){
+                            System.out.println(" coût : " + scoreJalousie);
+                        }
                     }
 
                     else if ( choixBloc3 == 2){
-                        System.out.println( gpp.getResolutionAutomatique() );
-                        System.out.println( "score jalousie : " + gpp.getScoreJalousie() );
-                        
+                        gp.calculSolutionNaive();
+                        System.out.println( gp.getSolutionNaive() );
+                        System.out.println( "score jalousie : " + gp.toString() );
                     }
 
                     else if (choixBloc3 == 3){
+                        if (!estResolu){
+                            System.out.println("Attention , vous n'avez pas choisi 'résolution automatique' , le resultat enregistré est donc nul ");
+                        }
                         String output = "tests/resultat.txt";
                         gpp.sauvegarderSolution(output);
                     }
@@ -213,16 +217,20 @@ class Main{
                     else{
                             System.out.println("entrez un nombre entre 1 et 4 selon ce que vous voulez faire");
                     }
+                }catch(IOException ioe){
+                    System.out.println("erreur lecture fichier : " + ioe.getMessage());
                 }catch(Exception e){
-                    System.out.println("erreur : " + choixBloc3 );
+                    System.out.println("erreur : " + e.getMessage() );
                 }
             }
-        }
-        else{
-            System.out.println("Erreur sur le nombre d'arguments données lors de l'execution du programme");
-        }
-                
+        }catch(Exception e){
+            System.out.println("erreur inconnue : " + e.getMessage());
+        }        
         System.out.println("Merci !");
         sc.close();
+        }
+        else{
+            System.out.println("Erreur , trop d'arguments en entrée ("+args.length+")" );
+        }
     }
 }

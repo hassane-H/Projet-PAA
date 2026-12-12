@@ -16,21 +16,6 @@ public class GroupeVoyageParser {
         this.gp = new GroupeVoyage();
     }
 
-    public String getAffectationActuelle(){
-        return gp.toString();
-    }
-
-    public String getResolutionAutomatique(){
-        gp.calculSolutionNaive();
-        return gp.getSolutionNaive();
-    }
-
-    public int getScoreJalousie(){
-        return gp.scoreJalousie();
-    }
-
-    
-
     private String[] getArguments(String ligne, int numLigne) throws GroupeVoyageParserException{
         if ( !ligne.endsWith(".")){
             throw new GroupeVoyageParserException("Erreur , un . a la fin manquant la ligne "+numLigne);
@@ -89,7 +74,7 @@ public class GroupeVoyageParser {
 
     public void ajoutPreferences(String ligne , int numLigne) throws GroupeVoyageParserException, GroupeVoyageException{
         String[] arguments = getArguments(ligne, numLigne);
-        if ( arguments.length != gp.getGroupePersonnes().size() + 1){
+        if ( arguments.length != gp.getTailleGroupePersonnes() + 1){
             throw new GroupeVoyageParserException("Erreur sur le nombres d'arguments à la ligne "+numLigne+" du fichier");
         }
         String[] prefs = new String[arguments.length-1];
@@ -128,14 +113,13 @@ public class GroupeVoyageParser {
         return gp;
     }
 
-    public void sauvegarderSolution(String output){
+    public void sauvegarderSolution(String output) throws IOException{
 
         try(BufferedWriter bWriter = new BufferedWriter(new FileWriter(output))){
             bWriter.write(gp.toString());
             bWriter.write("--------------Solution proposée--------------\n");
-            gp.calculSolutionNaive();
             bWriter.write(gp.getSolutionNaive());
-            bWriter.write("--------------score jalousie--------------\n" + getScoreJalousie());
+            bWriter.write("--------------score jalousie--------------\n" + gp.scoreJalousie() );
         }catch(IOException ioe){
             System.out.println("Erreur d'écriture fichier , fichier output : " + output + " | " + ioe.getMessage() );
         }
