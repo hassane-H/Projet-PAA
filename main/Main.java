@@ -163,7 +163,6 @@ class Main{
                     System.out.println("erreur inconnue : " + e.getMessage());
                 }
 
-            sc.close();
             }
             
             

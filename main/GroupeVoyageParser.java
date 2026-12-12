@@ -121,8 +121,7 @@ public class GroupeVoyageParser {
             bWriter.write("--------------Solution proposée--------------\n");
             bWriter.write(gp.getSolutionNaive());
             bWriter.write("--------------score jalousie--------------\n" + gp.scoreJalousie() );
-        }catch(IOException ioe){
-            System.out.println("Erreur d'écriture fichier , fichier output : " + output + " | " + ioe.getMessage() );
+        
         }
     }
 }
