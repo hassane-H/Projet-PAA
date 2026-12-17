@@ -20,19 +20,22 @@ class Main {
             gp.calculSolutionNaive();
             System.out.println(gp.getSolutionNaive());
             Menus.menuEchanges(gp, sc);
+            
+            System.out.println("Solution automatique :\n" + gp.SolutionAuto(50));
+
         } else if (args.length == 1) {
             GroupeVoyageParser gpp = new GroupeVoyageParser(args[0]);
             try {
                 GroupeVoyage gp = gpp.lectureFichier();
                 gp.calculSolutionNaive();
                 Menus.menuFichier(gpp, gp, sc);
+                System.out.println("Solution automatique :\n" + gp.SolutionAuto(50));
             } catch (Exception e) {
                 System.out.println("erreur inconnue : " + e.getMessage());
             }
         } else {
             System.out.println("Erreur , trop d'arguments en entrée (" + args.length + ")");
         }
-
         System.out.println("Merci !");
         sc.close();
     }

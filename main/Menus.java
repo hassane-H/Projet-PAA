@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 public class Menus {
     /**
-     * Affiche le menu principal et gère les choix de l'utilisateur.
+     * Affiche le menu principal et permet l'ajout d'une relation entre deux personnes et des préférences d'une personne.
      * @param gp Le groupe de voyage
      * @param sc Le scanner pour la saisie utilisateur
      */
@@ -61,6 +61,12 @@ public class Menus {
             }
         }
     }
+
+    /**
+     * Affiche le menu pour gérer les échanges de chambres et le calcul du score de jalousie.
+     * @param gp Le groupe de voyage
+     * @param sc Le scanner pour la saisie utilisateur
+     */
 
     public static void menuEchanges(GroupeVoyage gp, Scanner sc) {
         boolean terminer = false;

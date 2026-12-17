@@ -270,4 +270,46 @@ public class GroupeVoyage {
     public int  getTailleGroupePersonnes() {
         return groupePersonnes.size();
     }
+
+    public ArrayList<Personne> getGroupePersonnes() {
+        return groupePersonnes;
+    }
+
+    public String SolutionAuto(int k){
+        int i=0;
+        calculSolutionNaive();
+        String S = getSolutionNaive();
+        int scoreS = scoreJalousie(); 
+        int tailleGroupe = getTailleGroupePersonnes();
+        if (tailleGroupe < 2) {
+            return S;
+        }
+
+        while(i<k){
+            int indexP = (int) (Math.random() * tailleGroupe);
+            int indexQ = (int) (Math.random() * (tailleGroupe - 1));
+            if (indexQ >= indexP) {
+                indexQ++;
+            }
+            Personne p = groupePersonnes.get(indexP);
+            Personne q = groupePersonnes.get(indexQ);
+            try{
+                echangerChambres(p,q);
+            }catch(GroupeVoyageException e){
+                System.out.println("erreur groupe voyage : " + e.getMessage());
+            }catch (Exception e) {
+                System.out.println("erreur inconnue : " + e.getMessage());
+            } 
+            calculSolutionNaive();
+            String T = getSolutionNaive();
+            int scoreT = scoreJalousie();
+            if(scoreS > scoreT){
+                S = T;
+                scoreS = scoreT;
+            }
+            i++;
+        }
+        return S;
+    }
+
 }
