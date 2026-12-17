@@ -275,6 +275,7 @@ public class GroupeVoyage {
         return groupePersonnes;
     }
 
+
     public String SolutionAuto(int k){
         int i=0;
         calculSolutionNaive();

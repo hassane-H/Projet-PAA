@@ -114,6 +114,12 @@ public class Menus {
         }
     }
 
+    /**
+     * Affiche le menu qui permet de gérer le fichier en entrée
+     * @param parser represente le fichier d'entrée avec son groupe associé
+     * @param gp Le groupe de voyage 
+     * @param sc Le scanner pour la saisie utilisateur
+     */
     public static void menuFichier(GroupeVoyageParser parser, GroupeVoyage gp, Scanner sc) {
         boolean terminer = false;
 

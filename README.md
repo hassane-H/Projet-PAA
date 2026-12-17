@@ -8,10 +8,18 @@ Pour executer le programme , il faut tout d'abord avoir un JDK , vérifiable ave
 Une fois ce prérequis validé , il faut compiler puis lancer le programme avec les commandes :
 
 - Compilation :  'javac -d bin main/*.java'
+
+Pour lancer , il suffit d'executer la commande ci-dessous : 
+
 - Lancement : 'java -cp bin main.Main'
 
 Cela s'explique par le fait que la methode main se trouve dans la classe 'Main' du package 'main'.
 
+Pour lancer le programme avec un fichier texte en entrée contenant la description du groupe :
+
+- Lancement avec fichier en entrée : 'java -cp bin main.Main cheminVersFichier/nomFichier.txt'
+
+Vous avez également des fichiers textes déjà existant , contenu dans le dossier tests.
 Excecution des scénarios tests :
 
 Afin d'executer les scénarios tests , il faut commencer par compiler , comme précédemment , avec la commande 'javac -d bin main/*.java' .
@@ -43,8 +51,16 @@ Il faut ensuite utiliser un des fichiers .txt contenu dans le dossier 'tests' et
 * classe GroupeVoyageException :
     - exception utilisée pour clarifier les erreurs provenant de notre classe GroupeVoyage
 
+* classe GroupeVoyageParser : 
+
+* classe GroupeVoyageParserException :
+
+* classe Menus :
+
+* classe MenusException :
+
 * classe Main : 
-    - Gère le menu, les saisies de données et l'affichage .
+    - Classe contenant la méthode main à executer
 
 
 ### Fonctionnalités manquantes ou présentant des problèmes :

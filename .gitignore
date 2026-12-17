@@ -4,7 +4,6 @@ bin/
 
 # Fichiers générés par le programme
 tests/resultat.txt
-tests/sortie*.txt
 
 # Éditeurs et système
 .vscode/
