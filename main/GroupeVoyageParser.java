@@ -148,6 +148,12 @@ public class GroupeVoyageParser {
         return gp;
     }
 
+    /**
+     * Permet de sauvegarder les informations sous forme d'un fichier texte
+     * dans le même dossier que le fichier d'entrée
+     * @param output le nom du fichier de sortie 
+     * @throws IOException
+     */
     public void sauvegarderSolution(String output) throws IOException{
         if ( ("tests/"+output).equals(chemin)){
             throw new IOException("erreur, nom de fichier de sortie égal au nom du fichier d'entrée");
