@@ -159,18 +159,13 @@ public class GroupeVoyageParser {
             throw new IOException("erreur, nom de fichier de sortie égal au nom du fichier d'entrée");
         }
         try(BufferedWriter bWriter = new BufferedWriter(new FileWriter("tests/"+output))){
-            bWriter.write("--------------Affectation actuelle--------------\n");
             //écriture de toutes les personnes
             for (Personne p : gp.getGroupePersonnes()){
-                bWriter.write("personne(");
-                bWriter.write(p.getNom());
-                bWriter.write(").\n");
+                bWriter.write("personne("+p.getNom()+").\n");
             }
             //écriture de toutes les chambres
             for ( String chambre : gp.getChambres()){
-                bWriter.write("chambre(");
-                bWriter.write(chambre);
-                bWriter.write(").\n");
+                bWriter.write("chambre("+chambre+").\n");
             }
             //écriture des personnes qui se detestent
             for ( Personne p : gp.getGroupePersonnes()){
@@ -190,11 +185,10 @@ public class GroupeVoyageParser {
                 bWriter.write(String.join(",",p.getPreferences()));
                 bWriter.write(").\n");
             }
-
-            bWriter.write("--------------Solution proposée--------------\n");
-            bWriter.write(gp.getSolutionNaive());
-            bWriter.write("--------------score jalousie--------------\n" + gp.scoreJalousie() );
-        
+            //écriture de l'affectations
+            for ( Personne p : gp.getGroupePersonnes()){
+                bWriter.write("affectation("+p.getNom()+","+p.getChambre()+").\n");
+            }
         }
     }
 }

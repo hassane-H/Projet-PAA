@@ -138,7 +138,7 @@ public class Menus {
                 } else if (choix == 2) {
                     gp.calculSolutionNaive();
                     System.out.println(gp.getSolutionNaive());
-                    System.out.println("score jalousie : " + gp.scoreJalousie());
+                    System.out.println("coût : " + gp.scoreJalousie());
                 } else if (choix == 3) {
                     System.out.println("nom du fichier de sortie ( sans le .txt ) : ");
                     String output = sc.nextLine() + ".txt";
