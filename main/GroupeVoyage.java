@@ -25,7 +25,10 @@ public class GroupeVoyage {
         }
     }
 
-    public void ajoutPersonne(Personne p){
+    public void ajoutPersonne(Personne p) throws GroupeVoyageException{
+        if ( this.groupePersonnes.contains(p)){
+            throw new GroupeVoyageException("erreur personne déjà présente dans le groupe ");
+        }
         groupePersonnes.add(p);
     }
 
@@ -45,7 +48,7 @@ public class GroupeVoyage {
     }
 
     public ArrayList<String> getChambres(){
-        return chambres;
+        return new ArrayList<>(chambres);
     }
     /**
      * Permet de vérifier que chaque personne a des préférences 
@@ -104,13 +107,16 @@ public class GroupeVoyage {
         if ( preferences.length != groupePersonnes.size() ){
             throw new GroupeVoyageException("la taille de la liste de préférences est inexacte");
         }
-
         for ( String numChambre : preferences){
+            if ( !chambreExiste(numChambre)){
+                throw new GroupeVoyageException("chambre " + numChambre +" inexistante");
+            }
             ensPreferences.add(numChambre);
         }
         if ( ensPreferences.size() != nbChambres) {
             throw new GroupeVoyageException("Il faut entrer " + nbChambres + " chambres ,nb de chambre recu : " + ensPreferences.size());
         }
+        
         
         p1.setPreferences(preferences);
     }
@@ -144,16 +150,38 @@ public class GroupeVoyage {
         return new String(sb);
     }
 
+    public Affectation solutionNaive() throws AffectationException{
+        Affectation aff = new Affectation();
+        for ( Personne p : groupePersonnes){
+            for (int rangPref = 0; rangPref < groupePersonnes.size(); rangPref++){
+                String prefRangi = p.getPreferences()[rangPref];
+                if ( !(aff.estOccupee( prefRangi) )){  // si la i-ème chambre n'a pas encore été attrbuée
+                    aff.attribuer(p, prefRangi);
+                    break;
+                }
+            }
+        }
+        return aff;
+    }
+    
 
     /**
      * 
-     * @param chambre est la chambre dont on veux vérifié si elle est déjà attribuée
-     * @return true si une chambre a déjà été attribuée, false sinon
-     */
-    public boolean chambreAttribuee(String chambre){
-        for ( Personne p : groupePersonnes){
-            if ( p.getChambre() != null){
-                if (p.getChambre().equals(chambre) ){
+     * @return la chambre de chaque personne 
+     * @throws AffectationException 
+    */
+    public String getSolutionNaive() throws AffectationException{
+        return solutionNaive().toString();
+    }
+
+    public boolean estJalouse(Personne p, Affectation aff) throws AffectationException{
+        for ( String chambrePreferee : p.getPreferences()){
+            if ( chambrePreferee.equals( aff.getChambre(p))){
+                break;
+            }
+
+            for ( Personne jaloux : p.getAimePas()){
+                if ( chambrePreferee.equals ( aff.getChambre(jaloux))){
                     return true;
                 }
             }
@@ -162,67 +190,10 @@ public class GroupeVoyage {
     }
 
 
-
-    /**
-     * permet de calculer une solution naïve en attribuant a chacun sa chambre préférée disponible
-     */
-    public void calculSolutionNaive(){
-        for ( Personne p : groupePersonnes){
-            for (int rangPref = 0; rangPref < groupePersonnes.size(); rangPref++){
-                if ( !(chambreAttribuee( p.getPreferences()[rangPref]) )){  // si la i-ème chambre n'a pas encore été attrbuée
-                    p.ajoutChambre(p.getPreferences()[rangPref]);
-                    break;
-                }
-            }
-        }
-    }
-
-
-    /**
-     * 
-     * @return la chambre de chaque personne 
-    */
-    public String getSolutionNaive(){
-        StringBuilder sb = new StringBuilder();
-
-        for ( Personne p : groupePersonnes){
-            sb.append( p.getNom() + ":" + p.getChambre() + "\n");
-        }
-
-        return new String(sb);
-    }
-
-    /**
-     * 
-     * @param p la personne dont on veux vérifier si elle est jalouse
-     * @return true si la personne p est jalouse
-     */
-    public boolean personneJalouse(Personne p){
-        boolean jalouse = false;
-        for (String chambreAssignee : p.getPreferences()){
-            if ( chambreAssignee.equals( p.getChambre() ) ){
-                break;
-            }
-            
-            for (Personne jaloux : p.getAimePas()){
-                if ( chambreAssignee.equals( jaloux.getChambre() ) ){
-                    return true;
-                }
-            }
-        }
-    return jalouse;
-    }
-
-    
-
-    /** 
-     * 
-     * @return le score de jalousie du groupe de personnes
-    */
-    public int scoreJalousie(){
+    public int scoreJalousie(Affectation aff) throws AffectationException{
         int scoreJalousie = 0;
-        for (Personne p : groupePersonnes) {
-            if ( personneJalouse(p)){
+        for ( Personne p : groupePersonnes){
+            if ( estJalouse(p, aff)){
                 scoreJalousie++;
             }
         }
@@ -272,21 +243,22 @@ public class GroupeVoyage {
     }
 
     public ArrayList<Personne> getGroupePersonnes() {
-        return groupePersonnes;
+        ArrayList<Personne> al = new ArrayList<>(groupePersonnes);
+        return al;
     }
 
 
-    public String SolutionAuto(int k){
+    public Affectation solutionAuto(int k) throws AffectationException{
         int i=0;
-        calculSolutionNaive();
-        String S = getSolutionNaive();
-        int scoreS = scoreJalousie(); 
+        Affectation aff = solutionNaive();
+        int scoreAff = scoreJalousie(aff); 
         int tailleGroupe = getTailleGroupePersonnes();
         if (tailleGroupe < 2) {
-            return S;
+            return aff;
         }
 
         while(i<k){
+            Affectation affTmp = new Affectation(aff);
             int indexP = (int) (Math.random() * tailleGroupe);
             int indexQ = (int) (Math.random() * (tailleGroupe - 1));
             if (indexQ >= indexP) {
@@ -294,23 +266,16 @@ public class GroupeVoyage {
             }
             Personne p = groupePersonnes.get(indexP);
             Personne q = groupePersonnes.get(indexQ);
-            try{
-                echangerChambres(p,q);
-            }catch(GroupeVoyageException e){
-                System.out.println("erreur groupe voyage : " + e.getMessage());
-            }catch (Exception e) {
-                System.out.println("erreur inconnue : " + e.getMessage());
-            } 
-            calculSolutionNaive();
-            String T = getSolutionNaive();
-            int scoreT = scoreJalousie();
-            if(scoreS > scoreT){
-                S = T;
-                scoreS = scoreT;
+
+            affTmp.echanger(p, q);
+
+            int scoreAffTmp = scoreJalousie(affTmp);
+            if(scoreAff > scoreAffTmp){
+                aff = affTmp;
             }
             i++;
         }
-        return S;
+        return aff;
     }
 
 }

@@ -1,6 +1,5 @@
 package main;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 public class Personne {
@@ -37,7 +36,11 @@ public class Personne {
     }
 
     public List<Personne> getAimePas(){
-        return aimePas;
+        ArrayList<Personne> ap = new ArrayList<>();
+        for ( Personne p : aimePas){
+            ap.add(p);
+        }
+        return ap;
     }
 
     public void ajoutAimePas(Personne p){
@@ -66,13 +69,11 @@ public class Personne {
         if ( (o == null) || !(o instanceof Personne) ){
             return false;
         }
-        if ( o == this){
+        if ( o == this ){
             return true;
         }
         Personne p = (Personne) o;
-        return (this.nom.equals(p.nom))
-        && ( Arrays.equals(this.preferences, p.preferences)
-        && ( this.aimePas.equals(p.aimePas)) );
+        return p.getNom().equals(this.getNom());
     }
 
 

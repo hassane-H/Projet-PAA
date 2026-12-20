@@ -68,7 +68,7 @@ public class Menus {
      * @param sc Le scanner pour la saisie utilisateur
      */
 
-    public static void menuEchanges(GroupeVoyage gp, Scanner sc) {
+    public static void menuEchanges(GroupeVoyage gp, Scanner sc, Affectation aff) {
         boolean terminer = false;
 
         while (!terminer) {
@@ -81,8 +81,9 @@ public class Menus {
                 int choix = Integer.parseInt(sc.nextLine().trim());
 
                 if (choix == 0) {
-                    System.out.println(gp);
-                } else if (choix == 1) {
+                    System.out.println(aff);
+                }
+                else if (choix == 1) {
                     if (gp.getTailleGroupePersonnes() < 2) {
                         throw new GroupeVoyageException(
                                 "Il faut au moins 2 personnes pour échanger les chambres");
@@ -94,11 +95,11 @@ public class Menus {
                         throw new GroupeVoyageException(
                                 "Il faut écrire le nom de 2 personnes ( exemple : A B )");
                     }
-                    gp.echangerChambres(
-                            gp.getUnePersonne(personnes[0]),
-                            gp.getUnePersonne(personnes[1]));
+                    Personne p1 = gp.getUnePersonne(personnes[0]);
+                    Personne p2 = gp.getUnePersonne(personnes[1]);
+                    aff.echanger(p1, p2);
                 } else if (choix == 2) {
-                    System.out.println("Le score de jalousie est : " + gp.scoreJalousie());
+                    System.out.println("Le score de jalousie est : " + gp.scoreJalousie(aff));
                 } else if (choix == 3) {
                     terminer = true;
                 } else {
@@ -108,6 +109,8 @@ public class Menus {
                 System.out.println("erreur : " + e.getMessage());
             } catch (NumberFormatException e) {
                 System.out.println("erreur format nombre : " + e.getMessage());
+            }catch(AffectationException ae){
+                System.out.println("erreur affectation : " + ae.getMessage());
             } catch (Exception e) {
                 System.out.println("erreur inconnue : " + e.getMessage());
             }
@@ -120,7 +123,7 @@ public class Menus {
      * @param gp Le groupe de voyage 
      * @param sc Le scanner pour la saisie utilisateur
      */
-    public static void menuFichier(GroupeVoyageParser parser, GroupeVoyage gp, Scanner sc) {
+    public static void menuFichier(GroupeVoyageParser parser, GroupeVoyage gp, Scanner sc, Affectation aff) {
         boolean terminer = false;
 
         while (!terminer) {
@@ -130,19 +133,17 @@ public class Menus {
                 System.out.println("2) Résolution automatique");
                 System.out.println("3) Sauvegarder la solution actuelle");
                 System.out.println("4) fin.");
-                int choix = Integer.parseInt(sc.nextLine());
-
+                int choix = Integer.parseInt(sc.nextLine().trim());
                 if (choix == 1) {
-                    System.out.println(gp);
-                    System.out.println("coût : " + gp.scoreJalousie());
+                    System.out.println(aff.toString());
+                    System.out.println("coût : " + gp.scoreJalousie(aff));
                 } else if (choix == 2) {
-                    gp.calculSolutionNaive();
-                    System.out.println(gp.getSolutionNaive());
-                    System.out.println("coût : " + gp.scoreJalousie());
+                    aff = gp.solutionAuto(50);
+                    System.out.println("coût : " + gp.scoreJalousie(aff));
                 } else if (choix == 3) {
                     System.out.println("nom du fichier de sortie ( sans le .txt ) : ");
                     String output = sc.nextLine() + ".txt";
-                    parser.sauvegarderSolution(output);
+                    parser.sauvegarderSolution(output, aff);
                     System.out.println("sauvegardé avec succès");
                 } else if (choix == 4) {
                     terminer = true;

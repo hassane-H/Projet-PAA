@@ -54,8 +54,9 @@ public class GroupeVoyageParser {
      * @param ligne la ligne du fichier d'entrée
      * @param numLigne numéro de la ligne ( permet de facilité l'utilisateur en cas d'exception relevée )
      * @throws GroupeVoyageParserException
+     * @throws GroupeVoyageException 
      */
-    public void ajoutPersonne(String ligne, int numLigne) throws GroupeVoyageParserException{
+    public void ajoutPersonne(String ligne, int numLigne) throws GroupeVoyageParserException, GroupeVoyageException{
         String[] arguments = getArguments(ligne, numLigne);
         if ( arguments.length != 1){
             throw new GroupeVoyageParserException("erreur nombre arguments pour initialiser une personne");
@@ -153,41 +154,28 @@ public class GroupeVoyageParser {
      * dans le même dossier que le fichier d'entrée
      * @param output le nom du fichier de sortie 
      * @throws IOException
+     * @throws AffectationException 
      */
-    public void sauvegarderSolution(String output) throws IOException{
+    public void sauvegarderSolution(String output, Affectation aff) throws IOException, AffectationException{
         if ( ("tests/"+output).equals(chemin)){
             throw new IOException("erreur, nom de fichier de sortie égal au nom du fichier d'entrée");
         }
+        
         try(BufferedWriter bWriter = new BufferedWriter(new FileWriter("tests/"+output))){
-            //écriture de toutes les personnes
-            for (Personne p : gp.getGroupePersonnes()){
-                bWriter.write("personne("+p.getNom()+").\n");
+            
+            //copie du fichier d'entrée vers le fichier de sortie
+            BufferedReader bReader = new BufferedReader(new FileReader(chemin));
+            String str = null;
+            while ( (str = bReader.readLine()) != null){
+                bWriter.write(str);
+                bWriter.write("\n");
+                bWriter.flush();
             }
-            //écriture de toutes les chambres
-            for ( String chambre : gp.getChambres()){
-                bWriter.write("chambre("+chambre+").\n");
-            }
-            //écriture des personnes qui se detestent
-            for ( Personne p : gp.getGroupePersonnes()){
-                // si la personne en deteste d'autres et si cette personne n'a pas déjà été écrite 
-                if ( !p.getAimePas().isEmpty()){
-                    for (Personne deteste : p.getAimePas()) {
-                        if (p.getNom().compareToIgnoreCase(deteste.getNom()) < 0) {
-                            bWriter.write("deteste(" + p.getNom() + "," + deteste.getNom() + ").\n");
-                        }
-                    }
-                }
-            }
-            //écriture des préférences
-            for ( Personne p : gp.getGroupePersonnes()){
-                bWriter.write("preference(");
-                bWriter.write(p.getNom()+",");
-                bWriter.write(String.join(",",p.getPreferences()));
-                bWriter.write(").\n");
-            }
+            bReader.close();
+            
             //écriture de l'affectations
             for ( Personne p : gp.getGroupePersonnes()){
-                bWriter.write("affectation("+p.getNom()+","+p.getChambre()+").\n");
+                bWriter.write("affectation("+p.getNom()+":"+aff.getChambre(p)+").\n");
             }
         }
     }

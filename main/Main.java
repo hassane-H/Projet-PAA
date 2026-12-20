@@ -13,23 +13,24 @@ class Main {
                         "Entrez le nombre de personnes dans le groupe de voyage ( entre 1 et 26 inclu )");
                 nombrePersonnes = Integer.parseInt(sc.nextLine().trim());
             } while (nombrePersonnes < 1 || nombrePersonnes > 26);
-
-            GroupeVoyage gp = new GroupeVoyage();
-            gp.init(nombrePersonnes);
-            Menus.menuPrincipal(gp, sc);
-            gp.calculSolutionNaive();
-            System.out.println(gp.getSolutionNaive());
-            Menus.menuEchanges(gp, sc);
-            
-            System.out.println("Solution automatique :\n" + gp.SolutionAuto(50));
+            try{
+                GroupeVoyage gp = new GroupeVoyage();
+                gp.init(nombrePersonnes);
+                Menus.menuPrincipal(gp, sc);
+                Affectation affectation = gp.solutionNaive();
+                System.out.println(affectation.toString());
+                Menus.menuEchanges(gp, sc, affectation);
+            }catch(Exception e){
+                System.out.println("erreur : " + e.getMessage());
+            }
 
         } else if (args.length == 1) {
             GroupeVoyageParser gpp = new GroupeVoyageParser(args[0]);
             try {
                 GroupeVoyage gp = gpp.lectureFichier();
-                gp.calculSolutionNaive();
-                Menus.menuFichier(gpp, gp, sc);
-                System.out.println("Solution automatique :\n" + gp.SolutionAuto(50));
+                Affectation affectation = gp.solutionNaive();
+                Menus.menuFichier(gpp, gp, sc, affectation);
+                System.out.println("Solution automatique :\n" + gp.solutionAuto(50));
             } catch (Exception e) {
                 System.out.println("erreur inconnue : " + e.getMessage());
             }
