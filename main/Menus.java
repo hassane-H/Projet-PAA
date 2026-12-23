@@ -1,5 +1,6 @@
 package main;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Scanner;
 
@@ -56,8 +57,6 @@ public class Menus {
             } catch (NumberFormatException e) {
                 System.out.println("erreur de saisie non numérique, entrez un entier ( "
                         + e.getMessage() + ")");
-            } catch (Exception e) {
-                System.out.println("erreur inconnue : " + e.getMessage());
             }
         }
     }
@@ -111,8 +110,6 @@ public class Menus {
                 System.out.println("erreur format nombre : " + e.getMessage());
             }catch(AffectationException ae){
                 System.out.println("erreur affectation : " + ae.getMessage());
-            } catch (Exception e) {
-                System.out.println("erreur inconnue : " + e.getMessage());
             }
         }
     }
@@ -127,12 +124,14 @@ public class Menus {
         boolean terminer = false;
 
         while (!terminer) {
+            String output = null;
             try {
                 System.out.println("Tapez");
                 System.out.println("1) afficher l'affectation actuelle");
                 System.out.println("2) Résolution automatique");
                 System.out.println("3) Sauvegarder la solution actuelle");
                 System.out.println("4) fin.");
+                
                 int choix = Integer.parseInt(sc.nextLine().trim());
                 if (choix == 1) {
                     System.out.println(aff.toString());
@@ -142,7 +141,7 @@ public class Menus {
                     System.out.println("coût : " + gp.scoreJalousie(aff));
                 } else if (choix == 3) {
                     System.out.println("nom du fichier de sortie ( sans le .txt ) : ");
-                    String output = sc.nextLine() + ".txt";
+                    output = sc.nextLine() + ".txt";
                     parser.sauvegarderSolution(output, aff);
                     System.out.println("sauvegardé avec succès");
                 } else if (choix == 4) {
@@ -150,13 +149,15 @@ public class Menus {
                 } else {
                     System.out.println("entrez un nombre entre 1 et 4 selon ce que vous voulez faire");
                 }
+            }catch(FileNotFoundException fnfe){
+                System.out.println("le fichier " + output + "est introuvable");
             } catch (IOException e) {
                 System.out.println("erreur lecture fichier : " + e.getMessage());
             } catch (NumberFormatException e) {
                 System.out.println("erreur , entrez un nombre et non pas des caractères (debug : "
                         + e.getMessage() + ")");
-            } catch (Exception e) {
-                System.out.println("erreur : " + e.getMessage());
+            } catch( AffectationException ae ){
+                System.out.println("erreur affectation : " + ae.getMessage());
             }
         }
     }

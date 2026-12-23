@@ -39,12 +39,18 @@ public class GroupeVoyageParser {
      * @throws GroupeVoyageParserException
      */
     private String[] getArguments(String ligne, int numLigne) throws GroupeVoyageParserException{
-        if ( !ligne.endsWith(".")){
-            throw new GroupeVoyageParserException("Erreur , un . a la fin manquant la ligne "+numLigne);
+        if ( !ligne.endsWith(".")){ // exception si un point est manquant dans cette ligne
+            throw new GroupeVoyageParserException(" '"+ ligne + "' " + "Erreur , un . a la fin manquant la ligne "+numLigne);
         }
+
 
         int indexDeb = ligne.indexOf("(");
         int indexFin = ligne.indexOf(")");
+
+        if (indexDeb == -1 || indexFin != ligne.length() - 2) { // exception s'il n'y a pas de '(' ou si ')' n'est pas l'avant dernier caractère 'personne(..).'
+            throw new GroupeVoyageParserException("Erreur ligne " + numLigne + " : parenthèses manquantes ou mal placées.");
+        }
+
         String[] arguments = ligne.substring(indexDeb+1, indexFin).split(",");  // on garde seulement ce qui est dans la parenthèse de la ligne du fichier , et on crée un tableau contenant chaque arguments
         return arguments;
     }
@@ -59,7 +65,7 @@ public class GroupeVoyageParser {
     public void ajoutPersonne(String ligne, int numLigne) throws GroupeVoyageParserException, GroupeVoyageException{
         String[] arguments = getArguments(ligne, numLigne);
         if ( arguments.length != 1){
-            throw new GroupeVoyageParserException("erreur nombre arguments pour initialiser une personne");
+            throw new GroupeVoyageParserException("(ligne "+numLigne+") " + "Erreur, nombre arguments attendus : 1 , reçus : " + arguments.length);
         }
         gp.ajoutPersonne(new Personne(arguments[0]));
     }
@@ -74,7 +80,7 @@ public class GroupeVoyageParser {
     public void ajoutChambre(String ligne , int numLigne) throws GroupeVoyageParserException, GroupeVoyageException{
         String[] arguments = getArguments(ligne, numLigne);
         if ( arguments.length != 1){
-            throw new GroupeVoyageParserException("erreur nombre arguments pour initialiser une chambre ( 1 attendu , "+arguments.length+" recus )");
+            throw new GroupeVoyageParserException("(ligne "+numLigne+") " + "Erreur, nombre arguments attendus : 1 , reçus : " + arguments.length);
         }
         gp.ajoutChambre(arguments[0]);
     }
@@ -88,11 +94,15 @@ public class GroupeVoyageParser {
     public void ajoutDeteste(String ligne, int numLigne) throws GroupeVoyageParserException, GroupeVoyageException{
         String[] arguments = getArguments(ligne, numLigne);
         if ( arguments.length != 2){
-            throw new GroupeVoyageParserException("erreur sur le nombre d'arguments à la ligne "+numLigne+" du fichier ");
+            throw new GroupeVoyageParserException("(ligne "+numLigne+") " + "Erreur, nombre arguments attendus : 2 , reçus : " + arguments.length);
         }
-        Personne p1 = gp.getUnePersonne(arguments[0]);
-        Personne p2 = gp.getUnePersonne(arguments[1]);
-        gp.ajouterRelation(p1, p2);
+        try{
+            Personne p1 = gp.getUnePersonne(arguments[0]);
+            Personne p2 = gp.getUnePersonne(arguments[1]);
+            gp.ajouterRelation(p1, p2);
+        }catch(GroupeVoyageException gve){
+            System.out.println("'" + ligne +  "'\n" +"erreur ligne " + numLigne + gve.getMessage());
+        }
     }
 
     /**
@@ -105,17 +115,23 @@ public class GroupeVoyageParser {
     public void ajoutPreferences(String ligne , int numLigne) throws GroupeVoyageParserException, GroupeVoyageException{
         String[] arguments = getArguments(ligne, numLigne);
         if ( arguments.length != gp.getTailleGroupePersonnes() + 1){
-            throw new GroupeVoyageParserException("Erreur sur le nombres d'arguments à la ligne "+numLigne+" du fichier");
+            throw new GroupeVoyageParserException("(ligne "+numLigne+") " + "Erreur, nombre arguments attendus : " + gp.getTailleGroupePersonnes() + 1 + " , reçus : " + arguments.length);
         }
         String[] prefs = new String[arguments.length-1];
         for ( int i = 1; i < arguments.length; i++){
+            if ( !gp.getChambres().contains(arguments[i])){
+                throw new GroupeVoyageParserException("(ligne "+numLigne+") " + "Erreur, chambre " + arguments[i] + " inexistante");
+            }
             prefs[i-1] = arguments[i];
+            
         }
 
         Personne p = gp.getUnePersonne(arguments[0]);
         gp.ajouterPreferences(p, prefs);
     }
 
+
+     
     /**
      * Permet de lire le fichier en entrée et de créer le groupe de voyage selon son contenu 
      * @return le groupe de voyage 
@@ -127,22 +143,51 @@ public class GroupeVoyageParser {
         try ( BufferedReader bReader = new BufferedReader(new FileReader(chemin) ) ){
             String ligne = null;
             int numLigne = 0;
-            while ((ligne = bReader.readLine()) != null ){
+            int etape = 0;
+            int nbPersonne = 0;
+            int nbChambre = 0;
+            while ((ligne = bReader.readLine()) != null){
                 numLigne++;
                 if ( ligne.startsWith("personne(")){
+                    if ( etape != 0){
+                        throw new GroupeVoyageParserException("Ordre invalide à la ligne " + numLigne);
+                    }
+                    nbPersonne++;
                     ajoutPersonne(ligne, numLigne);
                 }
                 else if ( ligne.startsWith("chambre(")){
+                    if ( etape == 0)
+                        etape = 1;
+                    if ( etape != 1){
+                        throw new GroupeVoyageParserException("Ordre invalide à la ligne " + numLigne);
+                    }
+                    nbChambre++;
                     ajoutChambre(ligne, numLigne);
                 }
                 else if ( ligne.startsWith("deteste(")){
+                    if ( nbChambre != nbPersonne){
+                        throw new GroupeVoyageException("Erreur, nombre de chambre differente du nombre de personnes initialisées");
+                    }
+                    if ( etape == 1)
+                        etape = 2;
+                    if ( etape != 2){
+                        throw new GroupeVoyageParserException("Ordre invalide à la ligne " + numLigne);
+                    }
                     ajoutDeteste(ligne, numLigne);
                 }
                 else if ( ligne.startsWith("preferences(")){
+                    if ( nbChambre != nbPersonne){
+                        throw new GroupeVoyageException("Erreur, nombre de chambre differente du nombre de personnes initialisées");
+                    }
+                    if ( etape == 1 || etape == 2)     
+                        etape = 3;
+                    if ( etape != 3){
+                        throw new GroupeVoyageParserException("Ordre invalide à la ligne " + numLigne);
+                    }
                     ajoutPreferences(ligne, numLigne);
                 }
                 else {
-                    throw new GroupeVoyageParserException("Format de fichier incorrect à la ligne "+ numLigne);
+                    throw new GroupeVoyageParserException("Format de fichier incorrect à la ligne "+ numLigne +"\n'" + ligne+ "'");
                 }
             } 
         }

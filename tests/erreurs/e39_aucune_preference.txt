@@ -1,0 +1,8 @@
+personne(A).
+personne(B).
+personne(C).
+chambre(c1).
+chambre(c2).
+chambre(c3).
+deteste(A,B).
+deteste(B,C).

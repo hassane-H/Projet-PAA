@@ -1,0 +1,3 @@
+chambre(c1).
+chambre(c2).
+chambre(c3).
