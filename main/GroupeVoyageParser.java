@@ -142,10 +142,12 @@ public class GroupeVoyageParser {
     public GroupeVoyage lectureFichier() throws IOException, GroupeVoyageException, GroupeVoyageParserException{
         try ( BufferedReader bReader = new BufferedReader(new FileReader(chemin) ) ){
             String ligne = null;
+            boolean estvide=true;
             int numLigne = 0;
             int etape = 0;
             int nbPersonne = 0;
             int nbChambre = 0;
+            int nbPreferencesManquantes = 0;
             while ((ligne = bReader.readLine()) != null){
                 numLigne++;
                 if ( ligne.startsWith("personne(")){
@@ -154,6 +156,7 @@ public class GroupeVoyageParser {
                     }
                     nbPersonne++;
                     ajoutPersonne(ligne, numLigne);
+                    estvide=false;
                 }
                 else if ( ligne.startsWith("chambre(")){
                     if ( etape == 0)
@@ -163,6 +166,7 @@ public class GroupeVoyageParser {
                     }
                     nbChambre++;
                     ajoutChambre(ligne, numLigne);
+                    estvide=false;
                 }
                 else if ( ligne.startsWith("deteste(")){
                     if ( nbChambre != nbPersonne){
@@ -173,6 +177,7 @@ public class GroupeVoyageParser {
                     if ( etape != 2){
                         throw new GroupeVoyageParserException("Ordre invalide à la ligne " + numLigne);
                     }
+                    estvide=false;
                     ajoutDeteste(ligne, numLigne);
                 }
                 else if ( ligne.startsWith("preferences(")){
@@ -184,12 +189,32 @@ public class GroupeVoyageParser {
                     if ( etape != 3){
                         throw new GroupeVoyageParserException("Ordre invalide à la ligne " + numLigne);
                     }
+                    estvide=false;
                     ajoutPreferences(ligne, numLigne);
                 }
                 else {
                     throw new GroupeVoyageParserException("Format de fichier incorrect à la ligne "+ numLigne +"\n'" + ligne+ "'");
                 }
-            } 
+            }
+            if(estvide){
+                throw new GroupeVoyageParserException("Erreur, fichier vide");
+            }
+            if(getGroupeVoyage().getTailleGroupePersonnes() == 0){
+                throw new GroupeVoyageException("Erreur, aucune personne initialisée");
+            }
+
+            for ( Personne p : gp.getGroupePersonnes()){
+                if ( p.getPreferences() == null){
+                    nbPreferencesManquantes++;
+                }
+            }
+
+            if(nbPreferencesManquantes == nbPersonne){
+                throw new GroupeVoyageException("Erreur, aucune préférence initialisée");
+            }
+            else if(nbPreferencesManquantes < nbPersonne){
+                throw new GroupeVoyageException("Erreur, " + nbPreferencesManquantes + (nbPreferencesManquantes>1 ? " personnes n'ont" : " personne n'a") + " pas de préférences initialisées");
+            }
         }
         return gp;
     }
