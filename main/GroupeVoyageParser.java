@@ -3,8 +3,11 @@ package main;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.Set;
 public class GroupeVoyageParser {
     // lire le fichier .txt et en sortir les infos
     private GroupeVoyage gp;
@@ -52,6 +55,9 @@ public class GroupeVoyageParser {
         }
 
         String[] arguments = ligne.substring(indexDeb+1, indexFin).split(",");  // on garde seulement ce qui est dans la parenthèse de la ligne du fichier , et on crée un tableau contenant chaque arguments
+        for (int i = 0; i < arguments.length; i++){
+            arguments[i] = arguments[i].trim();
+        }
         return arguments;
     }
 
@@ -67,7 +73,11 @@ public class GroupeVoyageParser {
         if ( arguments.length != 1){
             throw new GroupeVoyageParserException("(ligne "+numLigne+") " + "Erreur, nombre arguments attendus : 1 , reçus : " + arguments.length);
         }
+        try {
         gp.ajoutPersonne(new Personne(arguments[0]));
+        } catch (GroupeVoyageException gve) {
+            throw new GroupeVoyageParserException("(ligne " + numLigne + ") " + gve.getMessage());
+        }
     }
 
     /**
@@ -82,7 +92,11 @@ public class GroupeVoyageParser {
         if ( arguments.length != 1){
             throw new GroupeVoyageParserException("(ligne "+numLigne+") " + "Erreur, nombre arguments attendus : 1 , reçus : " + arguments.length);
         }
-        gp.ajoutChambre(arguments[0]);
+        try {
+            gp.ajoutChambre(arguments[0]);
+        } catch (GroupeVoyageException gve) {
+            throw new GroupeVoyageParserException("(ligne " + numLigne + ") " + gve.getMessage());
+        }
     }
 
     /**
@@ -101,7 +115,7 @@ public class GroupeVoyageParser {
             Personne p2 = gp.getUnePersonne(arguments[1]);
             gp.ajouterRelation(p1, p2);
         }catch(GroupeVoyageException gve){
-            System.out.println("'" + ligne +  "'\n" +"erreur ligne " + numLigne + gve.getMessage());
+            throw new GroupeVoyageParserException("'" + ligne +  "'\nerreur ligne " + numLigne + " : " + gve.getMessage());
         }
     }
 
@@ -114,20 +128,32 @@ public class GroupeVoyageParser {
      */
     public void ajoutPreferences(String ligne , int numLigne) throws GroupeVoyageParserException, GroupeVoyageException{
         String[] arguments = getArguments(ligne, numLigne);
+        Set<String> dejaVues = new HashSet<>();
         if ( arguments.length != gp.getTailleGroupePersonnes() + 1){
-            throw new GroupeVoyageParserException("(ligne "+numLigne+") " + "Erreur, nombre arguments attendus : " + gp.getTailleGroupePersonnes() + 1 + " , reçus : " + arguments.length);
+            throw new GroupeVoyageParserException("(ligne " + numLigne + ") Erreur, nombre arguments attendus : " + (gp.getTailleGroupePersonnes() + 1) + ", reçus : " + arguments.length);
         }
         String[] prefs = new String[arguments.length-1];
         for ( int i = 1; i < arguments.length; i++){
             if ( !gp.getChambres().contains(arguments[i])){
                 throw new GroupeVoyageParserException("(ligne "+numLigne+") " + "Erreur, chambre " + arguments[i] + " inexistante");
             }
+            if (!dejaVues.add(arguments[i])) {
+                throw new GroupeVoyageParserException("(ligne " + numLigne + ") La chambre '" + arguments[i]
+                + "' est répétée dans les préférences de '" + arguments[0] + "'.");
+            }
             prefs[i-1] = arguments[i];
             
         }
 
+        try {
         Personne p = gp.getUnePersonne(arguments[0]);
+        if (p.getPreferences() != null) {
+            throw new GroupeVoyageParserException("(ligne " + numLigne + ") Les préférences de '" + arguments[0] + "' sont déjà définies.");
+        }
         gp.ajouterPreferences(p, prefs);
+        } catch (GroupeVoyageException gve) {
+            throw new GroupeVoyageParserException("(ligne " + numLigne + ") " + gve.getMessage());
+        }
     }
 
 
@@ -140,6 +166,7 @@ public class GroupeVoyageParser {
      * @throws GroupeVoyageParserException
      */
     public GroupeVoyage lectureFichier() throws IOException, GroupeVoyageException, GroupeVoyageParserException{
+        verifSyntaxeFichier();
         try ( BufferedReader bReader = new BufferedReader(new FileReader(chemin) ) ){
             String ligne = null;
             boolean estvide=true;
@@ -150,7 +177,8 @@ public class GroupeVoyageParser {
             int nbPreferencesManquantes = 0;
             while ((ligne = bReader.readLine()) != null){
                 numLigne++;
-                if ( ligne.startsWith("personne(")){
+                String motCle = ligne.substring(0, ligne.indexOf('(')).trim();
+                if ( motCle.equals("personne")){
                     if ( etape != 0){
                         throw new GroupeVoyageParserException("Ordre invalide à la ligne " + numLigne);
                     }
@@ -158,7 +186,7 @@ public class GroupeVoyageParser {
                     ajoutPersonne(ligne, numLigne);
                     estvide=false;
                 }
-                else if ( ligne.startsWith("chambre(")){
+                else if ( motCle.equals("chambre")){
                     if ( etape == 0)
                         etape = 1;
                     if ( etape != 1){
@@ -168,9 +196,9 @@ public class GroupeVoyageParser {
                     ajoutChambre(ligne, numLigne);
                     estvide=false;
                 }
-                else if ( ligne.startsWith("deteste(")){
+                else if ( motCle.equals("deteste")){
                     if ( nbChambre != nbPersonne){
-                        throw new GroupeVoyageException("Erreur, nombre de chambre differente du nombre de personnes initialisées");
+                        throw new GroupeVoyageParserException("(ligne " + numLigne + ") Erreur : le nombre de chambres (" + nbChambre + ") est différent du nombre de personnes (" + nbPersonne + ").");
                     }
                     if ( etape == 1)
                         etape = 2;
@@ -180,7 +208,7 @@ public class GroupeVoyageParser {
                     estvide=false;
                     ajoutDeteste(ligne, numLigne);
                 }
-                else if ( ligne.startsWith("preferences(")){
+                else if ( motCle.equals("preferences")){
                     if ( nbChambre != nbPersonne){
                         throw new GroupeVoyageException("Erreur, nombre de chambre differente du nombre de personnes initialisées");
                     }
@@ -193,7 +221,10 @@ public class GroupeVoyageParser {
                     ajoutPreferences(ligne, numLigne);
                 }
                 else {
-                    throw new GroupeVoyageParserException("Format de fichier incorrect à la ligne "+ numLigne +"\n'" + ligne+ "'");
+                    if (ligne.trim().isEmpty()) {
+                        throw new GroupeVoyageParserException("Erreur à la ligne " + numLigne + " : les lignes vides ne sont pas autorisées.");
+                    }
+                    throw new GroupeVoyageParserException("Format de fichier incorrect à la ligne " + numLigne + ".");
                 }
             }
             if(estvide){
@@ -212,13 +243,84 @@ public class GroupeVoyageParser {
             if(nbPreferencesManquantes == nbPersonne){
                 throw new GroupeVoyageException("Erreur, aucune préférence initialisée");
             }
-            else if(nbPreferencesManquantes < nbPersonne){
-                throw new GroupeVoyageException("Erreur, " + nbPreferencesManquantes + (nbPreferencesManquantes>1 ? " personnes n'ont" : " personne n'a") + " pas de préférences initialisées");
+            else if (nbPreferencesManquantes > 0) {
+                throw new GroupeVoyageException("Erreur, " + nbPreferencesManquantes
+                        + (nbPreferencesManquantes > 1 ? " personnes n'ont" : " personne n'a")
+                        + " pas de préférences initialisées");
             }
+            
         }
         return gp;
     }
 
+    public void verifSyntaxeFichier() throws IOException, GroupeVoyageParserException{
+        try( BufferedReader bReader = new BufferedReader(new FileReader(chemin)) ){
+            String ligne;
+            int numLigne = 0;
+
+            while (( ligne = bReader.readLine()) != null){
+                numLigne++;
+                ligne = ligne.trim();
+                // On accepte les lignes vides
+                if ( ligne.isEmpty()){
+                    continue;
+                }
+                // Verifications du point final 
+                if (!ligne.endsWith(".")){
+                    throw new GroupeVoyageParserException("(ligne " + numLigne + ") Point '.' manquant en fin de ligne.");
+                }
+
+                // Parenthèses présentes et bien placées juste avant le '.'
+                int indexDeb = ligne.indexOf('(');
+                int indexFin = ligne.lastIndexOf(')');
+                if (indexDeb == -1 || indexFin == -1 || indexDeb > indexFin) {
+                    throw new GroupeVoyageParserException("(ligne " + numLigne + ") Parenthèse ouvrante ou fermante manquante.");
+                }
+                if (indexFin != ligne.length() - 2) {
+                    throw new GroupeVoyageParserException("(ligne " + numLigne + ") Caractères interdits après la parenthèse fermante.");
+                }
+                //Mot-clé exact avant '('
+                String motCle = ligne.substring(0, indexDeb).trim();
+                if (!motCle.equals("personne") && !motCle.equals("chambre")
+                        && !motCle.equals("deteste") && !motCle.equals("preferences")) {
+                    throw new GroupeVoyageParserException("(ligne " + numLigne + ") Mot-clé inconnu : '" + motCle + "'.");
+                }
+                // 4. Contenu des parenthèses non vide (corrige e04) et sans parenthèses imbriquées
+            String contenu = ligne.substring(indexDeb + 1, indexFin);
+            if (contenu.contains("(") || contenu.contains(")")) {
+                throw new GroupeVoyageParserException("(ligne " + numLigne + ") Parenthèses en trop dans les arguments.");
+            }
+            if (contenu.trim().isEmpty()) {
+                throw new GroupeVoyageParserException("(ligne " + numLigne + ") Parenthèses vides : au moins un argument est attendu.");
+            }
+
+            // Validation de chaque argument : non vide
+            String[] arguments = contenu.split(",", -1);
+            for (String arg : arguments) {
+                String nom = arg.trim();
+                if (nom.isEmpty()) {
+                    throw new GroupeVoyageParserException("(ligne " + numLigne + ") Argument vide (virgule en trop).");
+                }
+                if (!nom.matches("[a-zA-Z0-9]+")) {
+                    throw new GroupeVoyageParserException("(ligne " + numLigne + ") Nom invalide '" + nom
+                            + "' : seuls les lettres et les chiffres sont autorisés.");
+                }
+            }
+
+            // Vérification rapide du nombre d'arguments selon le mot-clé
+            if ((motCle.equals("personne") || motCle.equals("chambre")) && arguments.length != 1) {
+                throw new GroupeVoyageParserException("(ligne " + numLigne + ") '" + motCle + "' attend exactement 1 argument.");
+            }
+            if (motCle.equals("deteste") && arguments.length != 2) {
+                throw new GroupeVoyageParserException("(ligne " + numLigne + ") 'deteste' attend exactement 2 arguments.");
+            }
+            if (motCle.equals("preferences") && arguments.length < 2) {
+                throw new GroupeVoyageParserException("(ligne " + numLigne + ") 'preferences' attend au moins 2 arguments.");
+            }
+
+            }
+        }
+    }
     /**
      * Permet de sauvegarder les informations sous forme d'un fichier texte
      * dans le même dossier que le fichier d'entrée
@@ -227,8 +329,10 @@ public class GroupeVoyageParser {
      * @throws AffectationException 
      */
     public void sauvegarderSolution(String output, Affectation aff) throws IOException, AffectationException{
-        if ( ("tests/"+output).equals(chemin)){
-            throw new IOException("erreur, nom de fichier de sortie égal au nom du fichier d'entrée");
+        File fichierEntree = new File(chemin).getCanonicalFile();
+        File fichierSortie = new File(output).getCanonicalFile();
+        if (fichierEntree.equals(fichierSortie)) {
+        throw new IOException("Erreur : le fichier de sortie doit être différent du fichier d'entrée.");
         }
         
         try(BufferedWriter bWriter = new BufferedWriter(new FileWriter("tests/"+output))){
@@ -245,7 +349,7 @@ public class GroupeVoyageParser {
             
             //écriture de l'affectations
             for ( Personne p : gp.getGroupePersonnes()){
-                bWriter.write("affectation("+p.getNom()+":"+aff.getChambre(p)+").\n");
+                bWriter.write("affectation("+p.getNom()+","+aff.getChambre(p)+").\n");
             }
         }
     }

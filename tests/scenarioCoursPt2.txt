@@ -1,0 +1,11 @@
+personne(nomPersonne1).
+personne(nomPersonne2).
+personne(nomPersonne3).
+chambre(nomChambre1).
+chambre(nomChambre2).
+chambre(nomChambre3).
+deteste(nomPersonne1,nomPersonne2).
+deteste(nomPersonne2,nomPersonne3).
+preferences(nomPersonne1,nomChambre1,nomChambre2,nomChambre3).
+preferences(nomPersonne2,nomChambre2,nomChambre1,nomChambre3).
+preferences(nomPersonne3,nomChambre3,nomChambre1,nomChambre2).

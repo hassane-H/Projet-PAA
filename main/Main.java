@@ -32,7 +32,6 @@ class Main {
                 GroupeVoyage gp = gpp.lectureFichier();
                 Affectation affectation = gp.solutionNaive();
                 Menus.menuFichier(gpp, gp, sc, affectation);
-                System.out.println("Solution automatique :\n" + gp.solutionAuto(50));
             } catch(FileNotFoundException fnfe ){
                 System.out.println("erreur fichier " + args[0] + " est introuvable");
             }catch(IOException ioe){
@@ -43,9 +42,6 @@ class Main {
                 System.out.println(gvpe.getMessage());
             } catch(AffectationException ae){
                 System.out.println(ae.getMessage());
-            } 
-            catch (Exception e) {
-                System.out.println("erreur inconnue : " + e.getMessage());
             }
         } else {
             System.out.println("Erreur , trop d'arguments en entrée (" + args.length + ")");

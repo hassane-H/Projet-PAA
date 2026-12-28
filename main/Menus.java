@@ -137,7 +137,9 @@ public class Menus {
                     System.out.println(aff.toString());
                     System.out.println("coût : " + gp.scoreJalousie(aff));
                 } else if (choix == 2) {
-                    aff = gp.solutionAuto(50);
+                    Affectation affect = gp.solutionAuto(50);
+                    if ( gp.scoreJalousie(affect) < gp.scoreJalousie(aff))
+                        aff = affect;
                     System.out.println("coût : " + gp.scoreJalousie(aff));
                 } else if (choix == 3) {
                     System.out.println("nom du fichier de sortie ( sans le .txt ) : ");

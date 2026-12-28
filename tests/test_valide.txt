@@ -1,0 +1,31 @@
+personne(Alice).
+personne (Bob2).
+personne(Charlie).
+personne(Diana).
+personne(Ethan).
+personne(Fiona).
+personne(George7).
+personne(Hugo).
+chambre(c1).
+chambre (c2).
+chambre(c3).
+chambre(c4).
+chambre(c5).
+chambre(c6).
+chambre(c7).
+chambre(c8).
+deteste (Alice, Bob2).
+deteste(Alice,Charlie).
+deteste(Bob2,Diana).
+deteste(Charlie,Ethan).
+deteste(Diana,Fiona).
+deteste(Ethan,George7).
+deteste(Fiona,Hugo).
+preferences(Alice,c1,c8,c2,c3,c4,c5,c6,c7).
+preferences(Bob2,c1,c2,c7,c3,c4,c5,c6,c8).
+preferences(Charlie,c1,c2,c3,c6,c4,c5,c7,c8).
+preferences(Diana,c1,c2,c3,c4,c5,c6,c7,c8).
+preferences(Ethan,c1,c2,c3,c4,c5,c6,c7,c8).
+preferences(Fiona,c1,c2,c3,c4,c5,c6,c7,c8).
+preferences(George7,c1,c2,c3,c4,c5,c6,c7,c8).
+preferences(Hugo,c1,c2,c3,c4,c5,c6,c7,c8).

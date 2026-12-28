@@ -250,6 +250,7 @@ public class GroupeVoyage {
 
     public Affectation solutionAuto(int k) throws AffectationException{
         int i=0;
+        int kReel = k * groupePersonnes.size() * groupePersonnes.size();
         Affectation aff = solutionNaive();
         int scoreAff = scoreJalousie(aff); 
         int tailleGroupe = getTailleGroupePersonnes();
@@ -257,7 +258,7 @@ public class GroupeVoyage {
             return aff;
         }
 
-        while(i<k){
+        while(i<kReel && scoreAff > 0){
             Affectation affTmp = new Affectation(aff);
             int indexP = (int) (Math.random() * tailleGroupe);
             int indexQ = (int) (Math.random() * (tailleGroupe - 1));
@@ -272,6 +273,7 @@ public class GroupeVoyage {
             int scoreAffTmp = scoreJalousie(affTmp);
             if(scoreAff > scoreAffTmp){
                 aff = affTmp;
+                scoreAff = scoreAffTmp;
             }
             i++;
         }
