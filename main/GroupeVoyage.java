@@ -1,6 +1,7 @@
 package main;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 
 
 
@@ -303,36 +304,84 @@ public class GroupeVoyage {
      * @return une affectation si elle est meilleure que celle déjà retenue ( si son coût est strictement inferieure )
      * @throws AffectationException
      */
-    public Affectation solutionAuto(int k) throws AffectationException{
-        int i=0;
-        int kReel = k * groupePersonnes.size() * groupePersonnes.size();
-        Affectation aff = solutionNaive();
-        int scoreAff = scoreJalousie(aff); 
+    public Affectation solutionAuto(int k) throws AffectationException {
+        Affectation meilleureAff = solutionNaive();
+        int meilleurScore = scoreJalousie(meilleureAff);
         int tailleGroupe = getTailleGroupePersonnes();
-        if (tailleGroupe < 2) {
-            return aff;
+        if (tailleGroupe < 2 || meilleurScore == 0) {
+            return meilleureAff;
         }
 
-        while(i<kReel && scoreAff > 0){
-            Affectation affTmp = new Affectation(aff);
-            int indexP = (int) (Math.random() * tailleGroupe);
-            int indexQ = (int) (Math.random() * (tailleGroupe - 1));
-            if (indexQ >= indexP) {
-                indexQ++;
+        List<Personne> candidats = new ArrayList<>();
+        for (Personne pers : groupePersonnes) {
+            if (!pers.getAimePas().isEmpty()) {
+                candidats.add(pers);
             }
-            Personne p = groupePersonnes.get(indexP);
-            Personne q = groupePersonnes.get(indexQ);
-
-            affTmp.echanger(p, q);
-
-            int scoreAffTmp = scoreJalousie(affTmp);
-            if(scoreAff > scoreAffTmp){
-                aff = affTmp;
-                scoreAff = scoreAffTmp;
-            }
-            i++;
         }
-        return aff;
+
+        int etapesParEssai = tailleGroupe * tailleGroupe;
+
+        for (int essai = 0; essai < k && meilleurScore > 0; essai++) {
+            Affectation aff = new Affectation(meilleureAff);
+
+            // Dès le 2e essai, on applique 2 à 4 échanges aléatoires pour sortir du minimum local
+            if (essai > 0) {
+                int nbPerturbations = 2 + (essai % 3);
+                for (int m = 0; m < nbPerturbations; m++) {
+                    int a = (int) (Math.random() * tailleGroupe);
+                    int b = (int) (Math.random() * (tailleGroupe - 1));
+                    if (b >= a) {
+                        b++;
+                    }
+                    aff.echanger(groupePersonnes.get(a), groupePersonnes.get(b));
+                }
+            }
+
+            int scoreAff = scoreJalousie(aff);
+            int stagnation = 0;
+
+            for (int i = 0; i < etapesParEssai && meilleurScore > 0; i++) {
+                Affectation affTmp = new Affectation(aff);
+                Personne p;
+                Personne q;
+
+                if (!candidats.isEmpty() && stagnation < tailleGroupe) {
+                    p = candidats.get((int) (Math.random() * candidats.size()));
+                    List<Personne> ennemis = new ArrayList<>(p.getAimePas());
+                    q = ennemis.get((int) (Math.random() * ennemis.size()));
+                } else {
+                    int indexP = (int) (Math.random() * tailleGroupe);
+                    int indexQ = (int) (Math.random() * (tailleGroupe - 1));
+                    if (indexQ >= indexP) {
+                        indexQ++;
+                    }
+                    p = groupePersonnes.get(indexP);
+                    q = groupePersonnes.get(indexQ);
+                }
+
+                affTmp.echanger(p, q);
+                int scoreAffTmp = scoreJalousie(affTmp);
+
+                // <= permet de traverser les plateaux (2 échanges successifs nécessaires)
+                if (scoreAffTmp <= scoreAff) {
+                    if (scoreAffTmp < scoreAff) {
+                        stagnation = 0;
+                    } else {
+                        stagnation++;
+                    }
+                    aff = affTmp;
+                    scoreAff = scoreAffTmp;
+
+                    if (scoreAff < meilleurScore) {
+                        meilleureAff = new Affectation(aff);
+                        meilleurScore = scoreAff;
+                    }
+                } else {
+                    stagnation++;
+                }
+            }
+        }
+        return meilleureAff;
     }
 
 }
