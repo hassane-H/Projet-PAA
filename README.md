@@ -69,8 +69,8 @@ Pour le mode manuel, le fichier 'tests/scenarioCoursPt1.txt' contient toutes les
     - Dans cette 2ème boucle ( de taille k * tailleGroupeVoyage² ) on échange au hasard 2 personnes et on garde la nouvelle affectation si le coût est inférieur ou égal. 
     
     - La première boucle permet de vite baisser le coût au début car le coût correspond au nombres de personnes jalouses
-    - Une fois que le score stagne , il faut également tester des échanges hasardeux comme présenté dans l'algorithme du cours
-    - Le choix de la taille de la 2eme boucle s'explique par le fait que le nombre d'échanges possible d'un groupe de taille n = n(n+1)/2 et est donc proportionnel à la taille du groupe.
+    - Une fois que le score stagne , il faut également tester des échanges aléatoires comme présenté dans l'algorithme du cours
+    - Le choix de la taille de la 2eme boucle s'explique par le fait que le nombre d'échanges possible d'un groupe de taille n = n(n-1)/2 et est donc proportionnel au carré de la taille du groupe.
     - Enfin , le choix de garder les affectations ayant le même coût permet de trouver de nouvelles affectations pouvant descendre, car un cout peut etre réduit après 2 échanges 
 
 ## Sauvegarde en mode fichier
@@ -91,7 +91,8 @@ Si vous choisissez de sauvegarder la solution , vous devriez entrer le nom du fi
 
 * classe GroupeVoyage :
     - constructeur 
-    - ajout des preferences d'une personne 
+    - ajout des preferences d'une personne
+    - ajout d'une relation "aime pas" entre 2 personnes
     - verification que chaque personne a ses preferences 
     - chercher une personne selon son nom 
     - calcul de la solution naïve ( selon l'algorithme de la description projet ) 
@@ -110,7 +111,6 @@ Si vous choisissez de sauvegarder la solution , vous devriez entrer le nom du fi
 
 * classe Affectation :
     - affichage et verification de l'occupation des chambres 
-    - ajout d'une relation "aime pas" entre 2 personnes
     - gère les affectations 
 * classe AffectationException :
     - exception utilisée pour clarifier les erreurs provenant de notre classe Affectation
