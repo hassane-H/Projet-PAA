@@ -60,10 +60,18 @@ Pour le mode manuel, le fichier 'tests/scenarioCoursPt1.txt' contient toutes les
     - terminer le programme
 
     * fonctionnement de notre algorithme :
-    ( a trouver dans la classe GroupeVoyage , methode solutionAuto )
+    ( a trouver dans la classe GroupeVoyage , methode solutionAuto(int k) )
 
-    l'algorithme que nous avons implémenté se base sur celui présenté dans le cours partie2 . Cependant, nous avons décidé que le nombre d'essais d'échanges de chambres devrait dépendre de la taille du groupe , plus précisément le nombre d'essai KReel = k * tailleGroupe² ( k = 50 par defaut ). 
-    Ce choix permet notamment d'avoir un algorithme plus efficace car le nombre d'échanges possible = n(n-1) / 2 
+    l'algorithme que nous avons implémenté se base sur celui présenté dans le cours partie2 . 
+    Cependant, nous avons décidé de l'améliorer :
+    - On a ajouté une première boucle qui n'echange les chambres que des personnes qui ne s'aiment pas
+    - Une fois que le coût stagne 2 fois de suite , on passe à la 2eme boucle.
+    - Dans cette 2ème boucle ( de taille k * tailleGroupeVoyage² ) on échange au hasard 2 personnes et on garde la nouvelle affectation si le coût est inférieur ou égal. 
+    
+    - La première boucle permet de vite baisser le coût au début car le coût correspond au nombres de personnes jalouses
+    - Une fois que le score stagne , il faut également tester des échanges hasardeux comme présenté dans l'algorithme du cours
+    - Le choix de la taille de la 2eme boucle s'explique par le fait que le nombre d'échanges possible d'un groupe de taille n = n(n+1)/2 et est donc proportionnel à la taille du groupe.
+    - Enfin , le choix de garder les affectations ayant le même coût permet de trouver de nouvelles affectations pouvant descendre, car un cout peut etre réduit après 2 échanges 
 
 ## Sauvegarde en mode fichier
 
@@ -118,5 +126,4 @@ La majorité des fonctionnalités sont fonctionnels , le programme se lance et s
 
 - Lors de la sauvegarde , l'écrasement d'un fichier reste possible 
 - Les noms de personnes et de chambres contenant un '_' sont refusés , l'exemple présenté dans le cours de la partie 2 ne peut donc pas etre directement testé sur notre programme .
-- L'algorithme solutionAuto n'a pas été amélioré en tant que tel, seul l'augmentation du nombre de tours ( désormais dépendant de la taille du groupe de voyage ) permet d'avoir plus de chances d'avoir une meilleure solution 
 - L'ajout de la classe Affectation au début de la partie 2 a créé de la confusion entre les methodes et les classes ( notamment l'attribut chambre de Personne et ses methodes ), il y a donc certaines methodes inutilisées mais toujours présentes dans le code.
