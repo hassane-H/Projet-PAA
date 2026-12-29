@@ -13,13 +13,17 @@ public class GroupeVoyageParser {
     private GroupeVoyage gp;
     private String chemin;
 
+    /**
+     * Crée un parseur pour le fichier indiqué.
+     * @param chemin chemin du fichier à lire
+     */
     public GroupeVoyageParser(String chemin){
         this.chemin = chemin;
         this.gp = new GroupeVoyage();
     }
 
     /**
-     * getteur 
+     * getteur du groupe de voyage
      * @return le groupe de voyage gp
      */
     public GroupeVoyage getGroupeVoyage(){
@@ -27,7 +31,7 @@ public class GroupeVoyageParser {
     }
 
     /**
-     * getteur 
+     * getteur du chemin du fichier d'entrée
      * @return le chemin associé au fichier d'entrée
      */
     public String getChemin(){
@@ -330,6 +334,7 @@ public class GroupeVoyageParser {
      * Permet de sauvegarder les informations sous forme d'un fichier texte
      * dans le même dossier que le fichier d'entrée
      * @param output le nom du fichier de sortie 
+     * @param aff affectation à ajouter au fichier de sortie
      * @throws IOException
      * @throws AffectationException 
      */

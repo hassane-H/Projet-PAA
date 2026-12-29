@@ -9,6 +9,10 @@ public class Personne {
     private List<Personne> aimePas;    // liste des personnes qui sont jalousés
     private String chambre;              // numéro de la chambre qui lui est attribué
 
+    /**
+     * Crée une personne avec le nom indiqué.
+     * @param nom nom de la personne
+     */
     public Personne(String nom){
         this.nom = nom;
         this.preferences = null;
@@ -16,10 +20,18 @@ public class Personne {
         this.chambre = null;
     }
 
+    /**
+     * getteur du nom
+     * @return le nom de la personne
+     */
     public String getNom(){
         return nom;
     }
 
+    /**
+     * getteur des préférences de chambres
+     * @return le tableau de préférences de chambres (null si aucune préférence)
+     */
     public String[] getPreferences(){
         if ( preferences == null){
             return null;
@@ -33,7 +45,7 @@ public class Personne {
 
     /**
      * getteur de la chambre
-     * @return
+     * @return le numéro de la chambre attribuée (null si aucune chambre attribuée)
      */
     public String getChambre(){
         return chambre;
@@ -41,7 +53,7 @@ public class Personne {
 
     /**
      * getteur de la liste des personnes qu'elle n'aime pas
-     * @return
+     * @return la liste des personnes qu'elle n'aime pas
     */
     public List<Personne> getAimePas(){
         ArrayList<Personne> ap = new ArrayList<>();
@@ -53,7 +65,7 @@ public class Personne {
 
     /**
      * ajout d'une personne pas aimé
-     * @param p
+     * @param p personne que cette personne n'apprécie pas
      */
     public void ajoutAimePas(Personne p){
         this.aimePas.add(p);
@@ -61,7 +73,7 @@ public class Personne {
 
     /**
      * ajout des préférences
-     * @param prefs
+     * @param prefs chambres classées de la plus à la moins préférée
      */
     public void setPreferences(String[] prefs){
         this.preferences = prefs.clone();
@@ -78,6 +90,7 @@ public class Personne {
 
     /**    (non-Javadoc)
      * 
+     * @param o objet à comparer à cette personne
      * @see java.lang.Object#equals(java.lang.Object)
      */
     @Override

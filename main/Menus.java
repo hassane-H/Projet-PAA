@@ -65,6 +65,7 @@ public class Menus {
      * Affiche le menu pour gérer les échanges de chambres et le calcul du score de jalousie.
      * @param gp Le groupe de voyage
      * @param sc Le scanner pour la saisie utilisateur
+     * @param aff affectation actuelle des chambres
      */
 
     public static void menuEchanges(GroupeVoyage gp, Scanner sc, Affectation aff) {
@@ -119,6 +120,7 @@ public class Menus {
      * @param parser represente le fichier d'entrée avec son groupe associé
      * @param gp Le groupe de voyage 
      * @param sc Le scanner pour la saisie utilisateur
+     * @param aff affectation actuelle des chambres
      */
     public static void menuFichier(GroupeVoyageParser parser, GroupeVoyage gp, Scanner sc, Affectation aff) {
         boolean terminer = false;
