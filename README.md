@@ -51,7 +51,7 @@ Pour le mode manuel, le fichier 'tests/scenarioCoursPt1.txt' contient toutes les
     - echanger la chambre de 2 personnes 
     - terminer le programme
 
-* En mode fichier , le format du fichier en entrée doit être respecté afin de ne pas avoir d'erreur de lecture ( voir cours du projet partie 2 )
+* En mode fichier , le format du fichier en entrée doit être respecté afin de ne pas avoir d'erreur de lecture ( voir cours du projet partie 2 et la partie 'format du fichier d'entree' ) 
 
     Une fois le fichier correctement lu , vous avez le choix entre :
     - afficher l'affectation actuelle 
@@ -73,11 +73,26 @@ Pour le mode manuel, le fichier 'tests/scenarioCoursPt1.txt' contient toutes les
     - Le choix de la taille de la 2eme boucle s'explique par le fait que le nombre d'échanges possible d'un groupe de taille n = n(n-1)/2 et est donc proportionnel au carré de la taille du groupe.
     - Enfin , le choix de garder les affectations ayant le même coût permet de trouver de nouvelles affectations pouvant descendre, car un cout peut etre réduit après 2 échanges 
 
+
+
+## Format du fichier d'entrée :
+
+En plus du format présenté dans le sujet du projet partie 2 , nous avons d'autres prérequis à respecter qui sont les suivant :
+
+* ce qui est toléré :
+    - les espaces en debut et en fin de ligne , également dans les arguments entre les virgules
+
+* ce qui n'est pas toléré ( ce qui lèvera une exception ):
+    - les lignes vides ou contenant uniquement des espaces.
+    - les caractères autres que les lettres et les chiffres sont refusés pour le nom des personnes et des chambres
+
+
 ## Sauvegarde en mode fichier
 
 En mode fichier , vous avez la possibilité de sauvegarder la solution , il sera sous la forme du fichier d'entrée , avec pour chaque personne une ligne 'affectation(nom_personne, nom_chambre)' .
 
 Si vous choisissez de sauvegarder la solution , vous devriez entrer le nom du fichier sans le .txt ( qui doit etre différent du nom du fichier d'entré ) , il sera ensuite sauvegarder dans le dossier tests/ 
+
 
 
 ## Fonctionnalités correctement implémentés : 
@@ -112,15 +127,18 @@ Si vous choisissez de sauvegarder la solution , vous devriez entrer le nom du fi
 * classe Affectation :
     - affichage et verification de l'occupation des chambres 
     - gère les affectations 
+    
 * classe AffectationException :
     - exception utilisée pour clarifier les erreurs provenant de notre classe Affectation
 
 * classe Menus :
     - gère les differents menus
+
 * classe Main : 
     - Classe contenant la méthode main à executer
 
 La majorité des fonctionnalités sont fonctionnels , le programme se lance et s'arrete sans soucis, le mode manuel et le mode fichier sont bien définis et les tests dans tests/erreurs du mode fichier sont tous relevés sans crash soudain du programme.
+
 
 ## Fonctionnalités manquantes ou présentant des problèmes :
 
