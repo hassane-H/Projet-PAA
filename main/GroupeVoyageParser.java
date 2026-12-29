@@ -180,6 +180,9 @@ public class GroupeVoyageParser {
             int nbChambre = 0;
             int nbPreferencesManquantes = 0;
             while ((ligne = bReader.readLine()) != null){
+                if (ligne.isBlank()) {
+                    throw new GroupeVoyageParserException("(ligne " + numLigne + ") Erreur : ligne vide.");
+                }
                 numLigne++;
                 String motCle = ligne.substring(0, ligne.indexOf('(')).trim();
                 if ( motCle.equals("personne")){
