@@ -5,6 +5,10 @@ import java.io.IOException;
 import java.util.Scanner;
 
 class Main {
+    /**
+     * 
+     * @param args potentiel fichier d'entrée pour le mode fichier
+     */
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
@@ -20,6 +24,7 @@ class Main {
                 gp.init(nombrePersonnes);
                 Menus.menuPrincipal(gp, sc);
                 Affectation affectation = gp.solutionNaive();
+                System.out.println("\nSolution naïve : ");
                 System.out.println(affectation.toString());
                 Menus.menuEchanges(gp, sc, affectation);
             }catch(AffectationException ae){

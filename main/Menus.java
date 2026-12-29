@@ -73,7 +73,7 @@ public class Menus {
         while (!terminer) {
             try {
                 System.out.println("Tapez : ");
-                System.out.println("0) afficher les personnes");
+                System.out.println("0) afficher l'affectation");
                 System.out.println("1) échanger les chambres de 2 personnes");
                 System.out.println("2) Calculer le nombre de personnes jalouses");
                 System.out.println("3) Fin.");

@@ -31,10 +31,18 @@ public class Personne {
         return prefs;
     }
 
+    /**
+     * getteur de la chambre
+     * @return
+     */
     public String getChambre(){
         return chambre;
     }
 
+    /**
+     * getteur de la liste des personnes qu'elle n'aime pas
+     * @return
+    */
     public List<Personne> getAimePas(){
         ArrayList<Personne> ap = new ArrayList<>();
         for ( Personne p : aimePas){
@@ -43,10 +51,18 @@ public class Personne {
         return ap;
     }
 
+    /**
+     * ajout d'une personne pas aimé
+     * @param p
+     */
     public void ajoutAimePas(Personne p){
         this.aimePas.add(p);
     }
 
+    /**
+     * ajout des préférences
+     * @param prefs
+     */
     public void setPreferences(String[] prefs){
         this.preferences = prefs.clone();
     }

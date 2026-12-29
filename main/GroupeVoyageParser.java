@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 public class GroupeVoyageParser {
-    // lire le fichier .txt et en sortir les infos
+    
     private GroupeVoyage gp;
     private String chemin;
 
@@ -253,6 +253,11 @@ public class GroupeVoyageParser {
         return gp;
     }
 
+    /**
+     * permet de verifier la syntaxe du fichier ligne par ligne , une exception est levée si une erreur est trouvée
+     * @throws IOException
+     * @throws GroupeVoyageParserException
+     */
     public void verifSyntaxeFichier() throws IOException, GroupeVoyageParserException{
         try( BufferedReader bReader = new BufferedReader(new FileReader(chemin)) ){
             String ligne;

@@ -14,7 +14,10 @@ public class GroupeVoyage {
         this.groupePersonnes = new ArrayList<>();
         this.chambres = new ArrayList<>();
     }
-
+    /**
+     * instancie les personnes et les chambres
+     * @param n
+     */
     public void init(int n){
         if (n < 1 || n > 26) {
             throw new IllegalArgumentException("Le nombre de personnes doit être compris entre 1 et 26.");
@@ -24,7 +27,12 @@ public class GroupeVoyage {
             chambres.add(String.valueOf(i+1));
         }
     }
-
+    
+    /**
+     * Permet d'ajouter une personne au groupe
+     * @param p
+     * @throws GroupeVoyageException
+     */
     public void ajoutPersonne(Personne p) throws GroupeVoyageException{
         if ( this.groupePersonnes.contains(p)){
             throw new GroupeVoyageException("erreur personne déjà présente dans le groupe ");
@@ -32,24 +40,42 @@ public class GroupeVoyage {
         groupePersonnes.add(p);
     }
 
+    /**
+     * permet d'ajouter une chambre
+     * @param nom
+     * @throws GroupeVoyageException
+     */
     public void ajoutChambre(String nom) throws GroupeVoyageException{
         if (chambres.contains(nom) ){
             throw new GroupeVoyageException("Ce nom de chambre est déjà utilisé");
         }
         chambres.add(nom);
     }
- 
+
+    /**
+     * permet de vérifier qu'une chambre existe bien
+     * @param nom
+     * @return vrai si la chambre existe , false sinon 
+     */
     public boolean chambreExiste(String nom){
         return chambres.contains(nom);
     }
-
+    /**
+     * 
+     * @return le nombre de chambres
+     */
     public int nombreChambres(){
         return chambres.size();
     }
 
+    /**
+     * getteur de l'ensemble des chambres du groupe
+     * @return
+     */
     public ArrayList<String> getChambres(){
         return new ArrayList<>(chambres);
     }
+
     /**
      * Permet de vérifier que chaque personne a des préférences 
      * @throws GroupeVoyageException
@@ -150,6 +176,11 @@ public class GroupeVoyage {
         return new String(sb);
     }
 
+    /***
+     * Algorithme de solution naïve , affecte la chambre préférée a la personne i si elle n'est pas déjà prise
+     * @return
+     * @throws AffectationException
+     */
     public Affectation solutionNaive() throws AffectationException{
         Affectation aff = new Affectation();
         for ( Personne p : groupePersonnes){
@@ -167,13 +198,20 @@ public class GroupeVoyage {
 
     /**
      * 
-     * @return la chambre de chaque personne 
+     * @return l'affectation proposée par l'algorithme naïf sous forme de String
      * @throws AffectationException 
     */
     public String getSolutionNaive() throws AffectationException{
         return solutionNaive().toString();
     }
 
+    /**
+     * permet de savoir si une personne p est jalouse 
+     * @param p la personne
+     * @param aff l'affectation proposée
+     * @return true si p est jaloux , false sinon
+     * @throws AffectationException
+     */
     public boolean estJalouse(Personne p, Affectation aff) throws AffectationException{
         for ( String chambrePreferee : p.getPreferences()){
             if ( chambrePreferee.equals( aff.getChambre(p))){
@@ -190,6 +228,12 @@ public class GroupeVoyage {
     }
 
 
+    /**
+     * 
+     * @param aff
+     * @return le nombre de personnes jalouse au moins 1 fois
+     * @throws AffectationException
+     */
     public int scoreJalousie(Affectation aff) throws AffectationException{
         int scoreJalousie = 0;
         for ( Personne p : groupePersonnes){
@@ -242,12 +286,23 @@ public class GroupeVoyage {
         return groupePersonnes.size();
     }
 
+    /**
+     * getteur de la liste des personnes du groupe
+     * @return
+     */
     public ArrayList<Personne> getGroupePersonnes() {
         ArrayList<Personne> al = new ArrayList<>(groupePersonnes);
         return al;
     }
 
-
+    /**
+     * algorithme d'affectation des chambres basé sur le cours 
+     * Modifications : 
+     * Boucle kReel qui depend de k et de la taille du groupe au carré ( Kreel = k*tailleGroupe² )
+     * @param k nombre arbitraire ( choix de 50 dans notre Main )
+     * @return une affectation si elle est meilleure que celle déjà retenue ( si son coût est strictement inferieure )
+     * @throws AffectationException
+     */
     public Affectation solutionAuto(int k) throws AffectationException{
         int i=0;
         int kReel = k * groupePersonnes.size() * groupePersonnes.size();
