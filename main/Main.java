@@ -15,8 +15,9 @@ class Main {
         if (args.length == 0) {
             int nombrePersonnes;
             do {
-                System.out.println(
-                        "Entrez le nombre de personnes dans le groupe de voyage ( entre 1 et 26 inclu )");
+                System.out.println("\n -------------------------------------------------------------------------------------------------------------");
+                System.out.println("\tEntrez le nombre de personnes dans le groupe de voyage (entre 1 et 26 inclus)");
+                System.out.println(" -------------------------------------------------------------------------------------------------------------\n");
                 nombrePersonnes = Integer.parseInt(sc.nextLine().trim());
             } while (nombrePersonnes < 1 || nombrePersonnes > 26);
             try{
@@ -24,8 +25,10 @@ class Main {
                 gp.init(nombrePersonnes);
                 Menus.menuPrincipal(gp, sc);
                 Affectation affectation = gp.solutionNaive();
-                System.out.println("\nSolution naïve : ");
+                System.out.println("\n ==============================================================================================================");
+                System.out.println("\tSolution naïve : ");
                 System.out.println(affectation.toString());
+                System.out.println(" ==============================================================================================================\n");
                 Menus.menuEchanges(gp, sc, affectation);
             }catch(AffectationException ae){
                 System.out.println(ae.getMessage());
