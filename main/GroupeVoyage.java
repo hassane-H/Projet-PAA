@@ -17,7 +17,7 @@ public class GroupeVoyage {
     }
     /**
      * instancie les personnes et les chambres
-     * @param n
+     * @param n nombre de personnes à créer, compris entre 1 et 26
      */
     public void init(int n){
         if (n < 1 || n > 26) {
@@ -31,7 +31,7 @@ public class GroupeVoyage {
     
     /**
      * Permet d'ajouter une personne au groupe
-     * @param p
+     * @param p personne à ajouter au groupe
      * @throws GroupeVoyageException
      */
     public void ajoutPersonne(Personne p) throws GroupeVoyageException{
@@ -43,7 +43,7 @@ public class GroupeVoyage {
 
     /**
      * permet d'ajouter une chambre
-     * @param nom
+     * @param nom nom de la chambre à ajouter
      * @throws GroupeVoyageException
      */
     public void ajoutChambre(String nom) throws GroupeVoyageException{
@@ -55,7 +55,7 @@ public class GroupeVoyage {
 
     /**
      * permet de vérifier qu'une chambre existe bien
-     * @param nom
+     * @param nom nom de la chambre à rechercher
      * @return vrai si la chambre existe , false sinon 
      */
     public boolean chambreExiste(String nom){
@@ -71,7 +71,7 @@ public class GroupeVoyage {
 
     /**
      * getteur de l'ensemble des chambres du groupe
-     * @return
+     * @return la liste des chambres du groupe
      */
     public ArrayList<String> getChambres(){
         return new ArrayList<>(chambres);
@@ -124,7 +124,7 @@ public class GroupeVoyage {
     /**
      * Permet d'initialiser les préférences d'une personne
      * @param p1 la personne dont on veux donner les préférences
-     * @param preferences la liste d'entiers correspondant aux préférences de la personne dans l'ordre
+     * @param preferences la liste des préférences de chambres dans l'ordre [1,2,3] <=> 1 > 2 > 3
      * @throws GroupeVoyageException
      */
     public void ajouterPreferences(Personne p1, String[] preferences) throws GroupeVoyageException{
@@ -231,7 +231,7 @@ public class GroupeVoyage {
 
     /**
      * 
-     * @param aff
+     * @param aff affectation dont le score de jalousie est calculé
      * @return le nombre de personnes jalouse au moins 1 fois
      * @throws AffectationException
      */
@@ -280,16 +280,16 @@ public class GroupeVoyage {
     }
 
     /**    
-     * 
-     * @return le groupe de personnes
+     * getteur du nombre de personnes dans le groupe
+     * @return le nombre de personnes dans le groupe
      */
-    public int  getTailleGroupePersonnes() {
+    public int getTailleGroupePersonnes() {
         return groupePersonnes.size();
     }
 
     /**
      * getteur de la liste des personnes du groupe
-     * @return
+     * @return la liste des personnes du groupe
      */
     public ArrayList<Personne> getGroupePersonnes() {
         ArrayList<Personne> al = new ArrayList<>(groupePersonnes);

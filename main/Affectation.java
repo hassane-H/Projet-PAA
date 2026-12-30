@@ -12,14 +12,18 @@ public class Affectation {
         this.affectations = new LinkedHashMap<>();
     }
 
+    /**
+     * Copie une affectation existante.
+     * @param affectation affectation à copier
+     */
     public Affectation(Affectation affectation) {
         this.affectations = new LinkedHashMap<>(affectation.getAffectations());
     }
 
     /**
      * permet d'affecter une chambre a une personne p
-     * @param p
-     * @param chambre
+     * @param p personne à laquelle attribuer la chambre
+     * @param chambre chambre à attribuer
      * @throws AffectationException
     */
     public void attribuer(Personne p, String chambre) throws AffectationException{
@@ -39,7 +43,7 @@ public class Affectation {
     }
     /**
      * boolean pour savoir si une chambre est occupée
-     * @param chambre
+     * @param chambre chambre à vérifier
      * @return true si la chambre est occupée
      */
     public boolean estOccupee(String chambre){
@@ -48,7 +52,7 @@ public class Affectation {
 
     /**
      * getteur de la chambre de la personne p
-     * @param p
+     * @param p personne dont on recherche la chambre
      * @return la chambre de la personne p
      * @throws AffectationException
      */
@@ -61,8 +65,8 @@ public class Affectation {
 
     /**
      * permet d'echanger les chambres de 2 personnes
-     * @param p1
-     * @param p2
+     * @param p1 première personne concernée par l'échange
+     * @param p2 seconde personne concernée par l'échange
      * @throws AffectationException
      */
     public void echanger(Personne p1, Personne p2) throws AffectationException{
